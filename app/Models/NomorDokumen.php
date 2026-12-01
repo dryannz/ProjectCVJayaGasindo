@@ -14,6 +14,8 @@ class NomorDokumen extends Model
 
     public const JENIS_SURAT_JALAN = 'surat_jalan';
 
+    public const JENIS_INVOICE = 'invoice';
+
     public $timestamps = false;
 
     protected $table = 'nomor_dokumen';

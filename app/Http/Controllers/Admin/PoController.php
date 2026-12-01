@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePoRequest;
 use App\Http\Requests\UpdatePoRequest;
 use App\Http\Requests\UpdatePoStatusRequest;
+use App\Models\Invoice;
 use App\Models\Petugas;
 use App\Models\Po;
 use App\Models\Quotation;
@@ -83,8 +84,15 @@ class PoController extends Controller
             'workOrders.petugas',
         ]);
 
+        $invoices = Invoice::query()
+            ->where('pono', $po->pono)
+            ->latest('date')
+            ->latest('created_at')
+            ->get();
+
         return view('admin.po.show', [
             'po' => $po,
+            'invoices' => $invoices,
         ]);
     }
 

@@ -62,6 +62,37 @@
             </section>
         @endif
 
+        <section class="rounded-2xl border border-yellow-200 bg-yellow-50 p-5 shadow-sm sm:p-7" aria-labelledby="po-invoice-title">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Penagihan</p>
+                    <h2 id="po-invoice-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Invoice PO ini</h2>
+                </div>
+                @if (in_array($po->status, [\App\Models\Po::STATUS_DIPROSES, \App\Models\Po::STATUS_SELESAI], true))
+                    <a href="{{ route('admin.invoice.create', $po) }}" class="inline-flex min-h-11 items-center rounded-lg bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Buat Invoice</a>
+                @endif
+            </div>
+            <p class="mt-2 text-sm leading-6 text-slate-700">Invoice hanya mengambil item dari Surat Jalan aktif dan Work Order yang sudah selesai. Item yang sudah tertagih tidak muncul lagi.</p>
+            @if ($invoices->isEmpty())
+                <p class="mt-5 text-sm leading-6 text-slate-700">Belum ada invoice untuk PO ini.</p>
+            @else
+                <div class="mt-5 grid gap-3 lg:grid-cols-2">
+                    @foreach ($invoices as $invoice)
+                        <a href="{{ route('admin.invoice.show', $invoice) }}" class="block rounded-xl border border-yellow-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <span class="break-all font-mono text-sm font-bold text-[#0b1f3a]">{{ $invoice->invno }}</span>
+                                <span class="inline-flex rounded-full px-3 py-1 text-xs font-bold {{ $invoice->status_class }}">{{ $invoice->label_status }}</span>
+                            </div>
+                            <div class="mt-3 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
+                                <span>{{ $invoice->date?->translatedFormat('d F Y') }}</span>
+                                <span class="font-black text-[#0b1f3a]">Rp {{ number_format((float) $invoice->total, 0, ',', '.') }}</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="po-items-title">
             <div class="border-b border-slate-200 p-5 sm:p-7"><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Isi pesanan</p><h2 id="po-items-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Rincian item</h2></div>
             <div class="overflow-x-auto">

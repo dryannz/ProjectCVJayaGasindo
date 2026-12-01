@@ -8,6 +8,7 @@
         ['label' => 'PO', 'route' => 'admin.po.index', 'match' => 'admin.po.*'],
         ['label' => 'Surat Jalan', 'route' => 'admin.surat-jalan.index', 'match' => 'admin.surat-jalan.*'],
         ['label' => 'Work Order', 'route' => 'admin.work-order.index', 'match' => 'admin.work-order.*'],
+        ['label' => 'Invoice', 'route' => 'admin.invoice.index', 'match' => 'admin.invoice.*'],
         ['label' => 'Stok', 'route' => 'admin.stok.index', 'match' => 'admin.stok.*'],
         ['label' => 'Kategori', 'route' => 'admin.kategori.index', 'match' => 'admin.kategori.*'],
         ['label' => 'Produk', 'route' => 'admin.produk.index', 'match' => 'admin.produk.*'],

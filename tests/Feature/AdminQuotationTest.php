@@ -77,7 +77,7 @@ class AdminQuotationTest extends TestCase
 
         $quotation = Quotation::query()->sole();
 
-        $this->assertSame('QT/2026/11/0001', $quotation->nomor_quotation);
+        $this->assertSame('QT/'.now()->format('Y/m').'/0001', $quotation->nomor_quotation);
         $this->assertSame(100000, (int) $quotation->subtotal);
         $this->assertSame(20000, (int) $quotation->diskon);
         $this->assertSame(8800, (int) $quotation->ppn);

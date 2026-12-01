@@ -5,7 +5,7 @@ return [
     |--------------------------------------------------------------------------
     | Format penomoran dokumen
     |--------------------------------------------------------------------------
-    | Placeholder: {tahun} = 4 digit, {bulan} = 2 digit, {urut4} = urutan
+    | Placeholder: {tahun} = 4 digit, {tahun2} = 2 digit, {bulan} = 2 digit, {urut4} = urutan
     | 4 digit per jenis per bulan. ASUMSI: format asli dari IKM belum ada.
     */
     'periode' => env('DOKUMEN_PERIODE', 'bulanan'),
@@ -22,6 +22,10 @@ return [
         ],
         'surat_jalan' => [
             'format' => env('DOKUMEN_FORMAT_SURAT_JALAN', '{bulan}-{urut3}/ {singkatan}-{kode}/ SJ/ {romawi}/ {tahun}'),
+        ],
+        'invoice' => [
+            'format' => env('DOKUMEN_FORMAT_INVOICE', '{tahun2}{bulan}{urut3}/ INV-{kode}/ {singkatan}/ {romawi}/ {tahun}'),
+            'periode' => env('DOKUMEN_PERIODE_INVOICE', 'bulanan'),
         ],
     ],
 ];

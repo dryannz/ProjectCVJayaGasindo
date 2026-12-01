@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BarangJasaController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\PoController;
@@ -111,6 +112,17 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::patch('/work-order/{workOrder}/cancel', [WorkOrderController::class, 'cancel'])->name('work-order.cancel')->where('workOrder', '.*');
     Route::patch('/work-order/{workOrder}/catatan-admin', [WorkOrderController::class, 'updateAdminNotes'])->name('work-order.admin-notes')->where('workOrder', '.*');
     Route::get('/work-order/{workOrder}', [WorkOrderController::class, 'show'])->name('work-order.show')->where('workOrder', '.*');
+
+    Route::get('/invoice', [InvoiceController::class, 'index'])->name('invoice.index');
+    Route::get('/invoice/create/{po}', [InvoiceController::class, 'create'])->name('invoice.create')->where('po', '.*');
+    Route::post('/invoice/{po}', [InvoiceController::class, 'store'])->name('invoice.store')->where('po', '.*');
+    Route::get('/invoice/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoice.edit')->where('invoice', '.*');
+    Route::put('/invoice/{invoice}', [InvoiceController::class, 'update'])->name('invoice.update')->where('invoice', '.*');
+    Route::patch('/invoice/{invoice}/lunas', [InvoiceController::class, 'markPaid'])->name('invoice.lunas')->where('invoice', '.*');
+    Route::patch('/invoice/{invoice}/batalkan-pelunasan', [InvoiceController::class, 'reversePayment'])->name('invoice.reverse-payment')->where('invoice', '.*');
+    Route::patch('/invoice/{invoice}/batal', [InvoiceController::class, 'cancel'])->name('invoice.cancel')->where('invoice', '.*');
+    Route::patch('/invoice/{invoice}/catatan-pembayaran', [InvoiceController::class, 'updatePaymentNote'])->name('invoice.payment-note')->where('invoice', '.*');
+    Route::get('/invoice/{invoice}', [InvoiceController::class, 'show'])->name('invoice.show')->where('invoice', '.*');
 
     Route::get('/stok', [StokController::class, 'index'])->name('stok.index');
     Route::post('/stok/penyesuaian', [StokController::class, 'adjust'])->name('stok.adjust');

@@ -19,7 +19,7 @@ class DocumentNumberService
         self::assertCustomerCodeIfRequired($jenis, $kodeSingkat);
 
         return DB::transaction(function () use ($jenis, $kodeSingkat): string {
-            $periode = self::resolvePeriod();
+            $periode = self::resolvePeriod($jenis);
 
             DB::table('nomor_dokumen')->insertOrIgnore([
                 'jenis' => $jenis,
@@ -56,9 +56,10 @@ class DocumentNumberService
         self::assertCustomerCodeIfRequired($jenis, $kodeSingkat);
 
         return str_replace(
-            ['{tahun}', '{bulan}', '{romawi}', '{urut4}', '{urut3}', '{kode}', '{singkatan}'],
+            ['{tahun}', '{tahun2}', '{bulan}', '{romawi}', '{urut4}', '{urut3}', '{kode}', '{singkatan}'],
             [
                 now()->format('Y'),
+                now()->format('y'),
                 now()->format('m'),
                 self::romanMonth((int) now()->format('n')),
                 str_pad((string) $urut, 4, '0', STR_PAD_LEFT),
@@ -94,16 +95,24 @@ class DocumentNumberService
         return $months[$month];
     }
 
-    private static function resolvePeriod(): string
+    private static function resolvePeriod(string $jenis): string
     {
-        return config('dokumen.periode', 'bulanan') === 'tahunan'
+        $periode = config('dokumen.periode', 'bulanan');
+
+        $jenisPeriode = config("dokumen.jenis.{$jenis}.periode");
+
+        if ($jenisPeriode !== null) {
+            $periode = $jenisPeriode;
+        }
+
+        return $periode === 'tahunan'
             ? now()->format('Y')
             : now()->format('Y-m');
     }
 
     private static function assertCustomerCodeIfRequired(string $jenis, ?string $kodeSingkat): void
     {
-        if (! in_array($jenis, [NomorDokumen::JENIS_WORK_ORDER, NomorDokumen::JENIS_SURAT_JALAN], true)) {
+        if (! in_array($jenis, [NomorDokumen::JENIS_WORK_ORDER, NomorDokumen::JENIS_SURAT_JALAN, NomorDokumen::JENIS_INVOICE], true)) {
             return;
         }
 
