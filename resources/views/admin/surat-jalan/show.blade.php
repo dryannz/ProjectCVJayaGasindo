@@ -17,7 +17,8 @@
             </div>
             <div class="flex flex-wrap gap-3">
                 <span class="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-black {{ $suratJalan->status_class }}">{{ $suratJalan->label_status }}</span>
-                <button type="button" disabled class="inline-flex min-h-11 items-center rounded-lg border border-white/20 px-4 text-sm font-bold text-slate-400" title="Fitur cetak PDF belum tersedia">Cetak PDF - Menyusul</button>
+                <a href="{{ route('admin.surat-jalan.pdf', $suratJalan) }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-bold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">Unduh PDF</a>
+                <a href="{{ route('admin.surat-jalan.pdf', ['suratJalan' => $suratJalan, 'tampil' => 1]) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-lg bg-yellow-300 px-4 text-sm font-bold text-[#0b1f3a] hover:bg-yellow-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">Lihat PDF</a>
             </div>
         </section>
 

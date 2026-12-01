@@ -10,7 +10,11 @@
                 <p class="mt-7 font-mono text-sm font-bold text-slate-500">{{ $quotation->nomor_quotation }}</p>
                 <h1 class="mt-2 text-3xl font-black text-[#0b1f3a]">Quotation {{ $quotation->customer?->nama_pt ?? '' }}</h1>
             </div>
-            <span class="inline-flex rounded-lg px-3 py-2 text-sm font-bold {{ $quotation->label_warna_status }}">{{ $quotation->label_status }}</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-bold {{ $quotation->label_warna_status }}">{{ $quotation->label_status }}</span>
+                <a href="{{ route('admin.quotation.pdf', $quotation) }}" class="inline-flex min-h-11 items-center rounded-lg border border-[#0b1f3a] px-4 text-sm font-bold text-[#0b1f3a] hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Unduh PDF</a>
+                <a href="{{ route('admin.quotation.pdf', ['quotation' => $quotation, 'tampil' => 1]) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-lg bg-[#0b1f3a] px-4 text-sm font-bold text-white hover:bg-[#132c4d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Lihat PDF</a>
+            </div>
         </div>
 
         @if ($quotation->isEditable())

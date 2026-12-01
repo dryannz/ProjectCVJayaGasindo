@@ -35,7 +35,7 @@ class StoreInvoiceRequest extends FormRequest
             'ppn_persen' => ['nullable', 'numeric', 'between:0,100'],
             'kena_pph' => ['required', 'boolean'],
             'pph_persen' => ['nullable', 'numeric', 'between:0,100'],
-            'location' => ['nullable', 'string', 'max:255'],
+            'location' => ['required', 'string', 'max:255'],
             'project' => ['nullable', 'string', 'max:255'],
             'attn' => ['nullable', 'string', 'max:255'],
             'rev' => ['required', 'string', 'max:20'],

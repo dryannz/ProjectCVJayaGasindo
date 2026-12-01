@@ -10,6 +10,11 @@
             <div class="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div><h1 class="break-words font-mono text-2xl font-black text-[#0b1f3a] sm:text-4xl">{{ $workOrder->nomor_wo }}</h1><p class="mt-2 text-sm text-slate-600">PO {{ $workOrder->pono }} · {{ $workOrder->customer?->nama_pt ?? '-' }}</p></div><span class="inline-flex w-fit rounded-full px-4 py-2 text-sm font-black {{ $workOrder->status_class }}">{{ $workOrder->label_status }}</span></div>
         </div>
 
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ route('teknisi.work-order.pdf', $workOrder) }}" class="inline-flex min-h-11 items-center rounded-lg border border-[#0b1f3a] px-4 text-sm font-bold text-[#0b1f3a] hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Unduh PDF</a>
+            <a href="{{ route('teknisi.work-order.pdf', ['workOrder' => $workOrder, 'tampil' => 1]) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-lg bg-[#0b1f3a] px-4 text-sm font-bold text-white hover:bg-[#14345d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Lihat PDF</a>
+        </div>
+
         <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Data pekerjaan">
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Tanggal terbit</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->tanggal_terbit?->translatedFormat('d F Y') }}</p></div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Lokasi pekerjaan</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->lokasi_pekerjaan }}</p></div>

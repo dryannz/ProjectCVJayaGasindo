@@ -13,6 +13,8 @@
             </div>
             <div class="flex flex-wrap gap-3">
                 <span class="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-black {{ $workOrder->status_class }}">{{ $workOrder->label_status }}</span>
+                <a href="{{ route('admin.work-order.pdf', $workOrder) }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-bold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">Unduh PDF</a>
+                <a href="{{ route('admin.work-order.pdf', ['workOrder' => $workOrder, 'tampil' => 1]) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-lg bg-yellow-300 px-4 text-sm font-bold text-[#0b1f3a] hover:bg-yellow-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">Lihat PDF</a>
                 @if (! $workOrder->isTerminal())
                     <a href="{{ route('admin.work-order.edit', $workOrder) }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-bold text-white hover:border-yellow-300 hover:text-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">Edit data</a>
                 @endif

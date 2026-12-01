@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\WorkOrderController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PdfController;
 use App\Http\Controllers\RfqController;
 use App\Http\Controllers\StaffDashboardController;
 use App\Http\Controllers\TechnicianWorkOrderController;
@@ -81,6 +82,7 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::get('/quotation', [QuotationController::class, 'index'])->name('quotation.index');
     Route::get('/quotation/create', [QuotationController::class, 'create'])->name('quotation.create');
     Route::post('/quotation', [QuotationController::class, 'store'])->name('quotation.store');
+    Route::get('/quotation/{quotation}/pdf', [PdfController::class, 'quotation'])->name('quotation.pdf');
     Route::get('/quotation/{quotation}', [QuotationController::class, 'show'])->name('quotation.show');
     Route::get('/quotation/{quotation}/edit', [QuotationController::class, 'edit'])->name('quotation.edit');
     Route::put('/quotation/{quotation}', [QuotationController::class, 'update'])->name('quotation.update');
@@ -90,6 +92,7 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::get('/po/create', [PoController::class, 'create'])->name('po.create');
     Route::post('/po', [PoController::class, 'store'])->name('po.store');
     Route::get('/po/{po}/edit', [PoController::class, 'edit'])->name('po.edit')->where('po', '.*');
+    Route::get('/po/{po}/pdf', [PdfController::class, 'purchaseOrder'])->name('po.pdf')->where('po', '.*');
     Route::patch('/po/{po}/status', [PoController::class, 'updateStatus'])->name('po.status')->where('po', '.*');
     Route::put('/po/{po}', [PoController::class, 'update'])->name('po.update')->where('po', '.*');
     Route::get('/po/{po}', [PoController::class, 'show'])->name('po.show')->where('po', '.*');
@@ -101,6 +104,7 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::patch('/surat-jalan/{suratJalan}/terima', [SuratJalanController::class, 'receive'])->name('surat-jalan.receive')->where('suratJalan', '.*');
     Route::patch('/surat-jalan/{suratJalan}/batal', [SuratJalanController::class, 'cancel'])->name('surat-jalan.cancel')->where('suratJalan', '.*');
     Route::patch('/surat-jalan/{suratJalan}/catatan', [SuratJalanController::class, 'updateNotes'])->name('surat-jalan.notes')->where('suratJalan', '.*');
+    Route::get('/surat-jalan/{suratJalan}/pdf', [PdfController::class, 'deliveryNote'])->name('surat-jalan.pdf')->where('suratJalan', '.*');
     Route::get('/surat-jalan/{suratJalan}', [SuratJalanController::class, 'show'])->name('surat-jalan.show')->where('suratJalan', '.*');
 
     Route::get('/work-order', [WorkOrderController::class, 'index'])->name('work-order.index');
@@ -111,6 +115,7 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::patch('/work-order/{workOrder}/assign', [WorkOrderController::class, 'assign'])->name('work-order.assign')->where('workOrder', '.*');
     Route::patch('/work-order/{workOrder}/cancel', [WorkOrderController::class, 'cancel'])->name('work-order.cancel')->where('workOrder', '.*');
     Route::patch('/work-order/{workOrder}/catatan-admin', [WorkOrderController::class, 'updateAdminNotes'])->name('work-order.admin-notes')->where('workOrder', '.*');
+    Route::get('/work-order/{workOrder}/pdf', [PdfController::class, 'workOrder'])->name('work-order.pdf')->where('workOrder', '.*');
     Route::get('/work-order/{workOrder}', [WorkOrderController::class, 'show'])->name('work-order.show')->where('workOrder', '.*');
 
     Route::get('/invoice', [InvoiceController::class, 'index'])->name('invoice.index');
@@ -122,6 +127,7 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::patch('/invoice/{invoice}/batalkan-pelunasan', [InvoiceController::class, 'reversePayment'])->name('invoice.reverse-payment')->where('invoice', '.*');
     Route::patch('/invoice/{invoice}/batal', [InvoiceController::class, 'cancel'])->name('invoice.cancel')->where('invoice', '.*');
     Route::patch('/invoice/{invoice}/catatan-pembayaran', [InvoiceController::class, 'updatePaymentNote'])->name('invoice.payment-note')->where('invoice', '.*');
+    Route::get('/invoice/{invoice}/pdf', [PdfController::class, 'invoice'])->name('invoice.pdf')->where('invoice', '.*');
     Route::get('/invoice/{invoice}', [InvoiceController::class, 'show'])->name('invoice.show')->where('invoice', '.*');
 
     Route::get('/stok', [StokController::class, 'index'])->name('stok.index');
@@ -139,6 +145,9 @@ Route::middleware(['auth', 'role:teknisi'])->group(function (): void {
         ->where('workOrder', '.*');
     Route::patch('/teknisi/work-order/{workOrder}/selesai', [TechnicianWorkOrderController::class, 'complete'])
         ->name('teknisi.work-order.complete')
+        ->where('workOrder', '.*');
+    Route::get('/teknisi/work-order/{workOrder}/pdf', [PdfController::class, 'technicianWorkOrder'])
+        ->name('teknisi.work-order.pdf')
         ->where('workOrder', '.*');
     Route::get('/teknisi/work-order/{workOrder}', [TechnicianWorkOrderController::class, 'show'])
         ->name('teknisi.work-order.show')
