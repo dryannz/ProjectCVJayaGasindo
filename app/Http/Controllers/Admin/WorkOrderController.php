@@ -47,6 +47,7 @@ class WorkOrderController extends Controller
             'workOrders' => $workOrders,
             'statuses' => WorkOrder::STATUSES,
             'technicians' => Petugas::query()->where('role', 'teknisi')->orderBy('namapetugas')->get(),
+            'statusCounts' => WorkOrder::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
     }
 

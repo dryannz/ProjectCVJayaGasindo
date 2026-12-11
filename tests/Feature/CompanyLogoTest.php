@@ -34,6 +34,25 @@ class CompanyLogoTest extends TestCase
             ->assertDontSee('belum-ada.png');
     }
 
+    #[DataProvider('headerArea')]
+    public function test_each_area_header_names_the_area_and_the_role(string $route, string $role, string $area, string $label): void
+    {
+        $this->bukaSebagai($role)->get(route($route))
+            ->assertOk()
+            ->assertSee('Area<br>'.$area.'</span>', false)
+            ->assertSeeText($label);
+    }
+
+    /** @return array<string, array{string, string, string, string}> */
+    public static function headerArea(): array
+    {
+        return [
+            'admin' => ['admin.dashboard', 'admin_sales', 'Admin Sales', 'Admin / Sales'],
+            'pimpinan' => ['pimpinan.dashboard', 'pimpinan', 'Pimpinan', 'Pimpinan'],
+            'teknisi' => ['teknisi.work-order', 'teknisi', 'Teknisi', 'Teknisi'],
+        ];
+    }
+
     /** @return array<string, array{string, string|null}> */
     public static function halamanBerlogo(): array
     {
@@ -42,6 +61,7 @@ class CompanyLogoTest extends TestCase
             'login' => ['login', null],
             'area admin' => ['admin.dashboard', 'admin_sales'],
             'area pimpinan' => ['pimpinan.dashboard', 'pimpinan'],
+            'area teknisi' => ['teknisi.work-order', 'teknisi'],
         ];
     }
 

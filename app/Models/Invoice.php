@@ -158,6 +158,6 @@ class Invoice extends Model
             return 0;
         }
 
-        return today()->diffInDays($this->jatuh_tempo);
+        return (int) $this->jatuh_tempo->diffInDays(today());
     }
 }

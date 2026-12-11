@@ -47,6 +47,7 @@ class SuratJalanController extends Controller
             'suratJalans' => $suratJalans,
             'statuses' => SuratJalan::STATUSES,
             'jenis' => SuratJalan::JENIS,
+            'statusCounts' => SuratJalan::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
     }
 

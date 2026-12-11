@@ -1,19 +1,31 @@
 @php
     $petugas = $petugas ?? auth()->user();
-    $navItems = [
-        ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'match' => 'admin.dashboard'],
-        ['label' => 'Lead Log', 'route' => 'admin.leads.index', 'match' => 'admin.leads.*', 'badge' => $leadBaruCount ?? 0],
-        ['label' => 'Customer', 'route' => 'admin.customer.index', 'match' => 'admin.customer.*'],
-        ['label' => 'Quotation', 'route' => 'admin.quotation.index', 'match' => 'admin.quotation.*'],
-        ['label' => 'PO', 'route' => 'admin.po.index', 'match' => 'admin.po.*'],
-        ['label' => 'Surat Jalan', 'route' => 'admin.surat-jalan.index', 'match' => 'admin.surat-jalan.*'],
-        ['label' => 'Work Order', 'route' => 'admin.work-order.index', 'match' => 'admin.work-order.*'],
-        ['label' => 'Invoice', 'route' => 'admin.invoice.index', 'match' => 'admin.invoice.*'],
-        ['label' => 'Stok', 'route' => 'admin.stok.index', 'match' => 'admin.stok.*'],
-        ['label' => 'Kategori', 'route' => 'admin.kategori.index', 'match' => 'admin.kategori.*'],
-        ['label' => 'Produk', 'route' => 'admin.produk.index', 'match' => 'admin.produk.*'],
-        ['label' => 'Akun Petugas', 'route' => 'admin.petugas.index', 'match' => 'admin.petugas.*'],
+    // Menu dikelompokkan menurut fungsi, urutannya mengikuti alur kerja.
+    $navUtama = ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'match' => 'admin.dashboard'];
+    $navGrup = [
+        'Pelanggan' => [
+            ['label' => 'Lead Log', 'route' => 'admin.leads.index', 'match' => 'admin.leads.*', 'badge' => $leadBaruCount ?? 0],
+            ['label' => 'Customer', 'route' => 'admin.customer.index', 'match' => 'admin.customer.*'],
+        ],
+        'Transaksi' => [
+            ['label' => 'Quotation', 'route' => 'admin.quotation.index', 'match' => 'admin.quotation.*'],
+            ['label' => 'Purchase Order', 'route' => 'admin.po.index', 'match' => 'admin.po.*'],
+            ['label' => 'Surat Jalan', 'route' => 'admin.surat-jalan.index', 'match' => 'admin.surat-jalan.*'],
+            ['label' => 'Work Order', 'route' => 'admin.work-order.index', 'match' => 'admin.work-order.*'],
+            ['label' => 'Invoice', 'route' => 'admin.invoice.index', 'match' => 'admin.invoice.*'],
+        ],
+        'Produk & Stok' => [
+            ['label' => 'Produk', 'route' => 'admin.produk.index', 'match' => 'admin.produk.*'],
+            ['label' => 'Kategori', 'route' => 'admin.kategori.index', 'match' => 'admin.kategori.*'],
+            ['label' => 'Stok', 'route' => 'admin.stok.index', 'match' => 'admin.stok.*'],
+        ],
+        'Pengaturan' => [
+            ['label' => 'Akun Petugas', 'route' => 'admin.petugas.index', 'match' => 'admin.petugas.*'],
+        ],
     ];
+    $grupAktif = collect($navGrup)->search(
+        fn (array $items): bool => collect($items)->contains(fn (array $item): bool => request()->routeIs($item['match']))
+    ) ?: 'Transaksi';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -33,7 +45,7 @@
         <div data-admin-overlay class="fixed inset-0 z-40 hidden bg-[#071a31]/60 lg:hidden" aria-hidden="true"></div>
 
         <aside id="admin-sidebar" data-admin-sidebar class="fixed inset-y-0 left-0 z-50 flex w-[min(86vw,19rem)] -translate-x-full flex-col border-r border-white/10 bg-[#0b1f3a] text-white transition-transform duration-200 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-72 lg:shrink-0 lg:translate-x-0 lg:self-start" aria-label="Navigasi admin">
-            <div class="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4">
+            <div class="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
                 <a href="{{ route('admin.dashboard') }}" class="flex min-h-11 items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300">
                     <x-logo class="h-11 w-11 rounded-xl text-lg" width="44" height="44" />
                     <span class="text-xs font-extrabold uppercase leading-5 tracking-[0.13em]">Area<br>Admin Sales</span>
@@ -44,25 +56,26 @@
             </div>
 
             <div data-admin-nav class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 [scrollbar-color:#475569_transparent] [scrollbar-width:thin]">
-                <p class="px-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Menu kerja</p>
-                <nav class="mt-2 space-y-0.5">
-                    @foreach ($navItems as $item)
-                        @php($isActive = request()->routeIs($item['match']))
-                        <a href="{{ route($item['route']) }}" @if ($isActive) aria-current="page" @endif @class([
-                            'group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300',
-                            'bg-yellow-400 text-[#0b1f3a]' => $isActive,
-                            'text-slate-200 hover:bg-white/10 hover:text-white' => ! $isActive,
-                        ])>
-                            <span @class([
-                                'h-2.5 w-2.5 rounded-full border-2 transition',
-                                'border-[#0b1f3a] bg-[#0b1f3a]' => $isActive,
-                                'border-slate-500 group-hover:border-yellow-300' => ! $isActive,
-                            ]) aria-hidden="true"></span>
-                            <span class="flex-1">{{ $item['label'] }}</span>
-                            @if (($item['badge'] ?? 0) > 0)
-                                <span class="inline-flex min-w-6 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-black text-white" aria-label="{{ $item['badge'] }} baru">{{ $item['badge'] }}</span>
-                            @endif
-                        </a>
+                <nav class="space-y-1" aria-label="Menu kerja">
+                    <x-nav-admin :item="$navUtama" />
+
+                    @foreach ($navGrup as $namaGrup => $items)
+                        @php($baru = collect($items)->sum('badge'))
+                        <details class="group/menu" @if ($namaGrup === $grupAktif) open @endif>
+                            <summary class="flex min-h-11 list-none items-center gap-3 rounded-xl px-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 [&::-webkit-details-marker]:hidden">
+                                <span class="flex-1">{{ $namaGrup }}</span>
+                                @if ($baru > 0)
+                                    {{-- Saat grup tertutup, jumlah baru tetap terlihat di judul grup. --}}
+                                    <span class="inline-flex min-w-6 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-black tracking-normal text-white group-open/menu:hidden" aria-label="{{ $baru }} baru">{{ $baru }}</span>
+                                @endif
+                                <span class="h-2 w-2 -rotate-45 border-b-2 border-r-2 border-current transition-transform group-open/menu:rotate-45 motion-reduce:transition-none" aria-hidden="true"></span>
+                            </summary>
+                            <ul class="mb-2 ml-3 space-y-0.5 border-l border-white/15 pl-2">
+                                @foreach ($items as $item)
+                                    <li><x-nav-admin :item="$item" /></li>
+                                @endforeach
+                            </ul>
+                        </details>
                     @endforeach
                 </nav>
             </div>
@@ -73,22 +86,24 @@
         </aside>
 
         <div class="min-w-0 flex-1">
-            <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-[#f7f4ec]/95 backdrop-blur">
-                <div class="flex min-h-20 items-center justify-between gap-4 px-5 py-4 sm:px-8">
-                    <div class="flex items-center gap-3">
+            <header class="sticky top-0 z-30 h-20 border-b border-slate-200/80 bg-[#f7f4ec]/95 backdrop-blur">
+                <div class="flex h-full items-center justify-between gap-4 px-5 sm:px-8">
+                    <div class="flex min-w-0 items-center gap-3">
                         <button type="button" data-admin-open class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-[#0b1f3a] shadow-sm hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] lg:hidden" aria-label="Buka navigasi" aria-controls="admin-sidebar" aria-expanded="false">
                             <span aria-hidden="true" class="text-xl">&#9776;</span>
                         </button>
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-[0.15em] text-red-700">Sistem Informasi MJGE</p>
-                            <p class="mt-1 text-sm font-bold text-[#0b1f3a]">Area kerja admin sales</p>
+                        {{-- Di layar kecil, label area mengikuti gaya header Pimpinan dan Teknisi. --}}
+                        <p class="text-xs font-extrabold uppercase leading-5 tracking-[0.13em] text-[#0b1f3a] sm:hidden">Area<br>Admin Sales</p>
+                        <div class="hidden min-w-0 sm:block">
+                            <p class="truncate text-xs font-bold uppercase tracking-[0.15em] text-red-700">Sistem Informasi MJGE</p>
+                            <p class="mt-1 truncate text-sm font-bold text-[#0b1f3a]">Area kerja admin sales</p>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-3">
                         <div class="hidden text-right sm:block">
                             <p class="text-sm font-bold text-[#0b1f3a]">{{ $petugas->namapetugas }}</p>
-                            <p class="text-xs text-slate-500">{{ str_replace('_', ' ', $petugas->role) }}</p>
+                            <p class="text-xs text-slate-500">{{ \App\Models\Petugas::ROLES[$petugas->role] ?? $petugas->role }}</p>
                         </div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

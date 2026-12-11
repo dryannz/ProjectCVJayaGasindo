@@ -36,11 +36,13 @@ class QuotationController extends Controller
             })
             // kadaluarsa adalah status efektif, bukan nilai kolom: filter khusus.
             ->when($status === Quotation::STATUS_KADALUARSA, function (Builder $query): void {
-                $query->where('status', Quotation::STATUS_TERKIRIM)
-                    ->whereNotNull('berlaku_sampai')
-                    ->whereDate('berlaku_sampai', '<', now()->toDateString());
+                $query->where(function (Builder $query): void {
+                    $query->where('status', Quotation::STATUS_KADALUARSA)
+                        ->orWhere(fn (Builder $query) => $this->terkirimLewatBerlaku($query));
+                });
             })
             ->when(array_key_exists($status, Quotation::STATUSES) && $status !== Quotation::STATUS_KADALUARSA, fn (Builder $query) => $query->where('status', $status))
+            ->when($status === Quotation::STATUS_TERKIRIM, fn (Builder $query) => $query->whereNot(fn (Builder $query) => $this->terkirimLewatBerlaku($query)))
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
@@ -129,10 +131,25 @@ class QuotationController extends Controller
     /** @return Collection<string, int> */
     private function ringkasanStatus(): Collection
     {
-        return Quotation::query()
+        $jumlah = Quotation::query()
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
+
+        $lewatBerlaku = $this->terkirimLewatBerlaku(Quotation::query())->count();
+
+        $jumlah[Quotation::STATUS_TERKIRIM] = ($jumlah[Quotation::STATUS_TERKIRIM] ?? 0) - $lewatBerlaku;
+        $jumlah[Quotation::STATUS_KADALUARSA] = ($jumlah[Quotation::STATUS_KADALUARSA] ?? 0) + $lewatBerlaku;
+
+        return $jumlah;
+    }
+
+    /** Quotation terkirim yang sudah lewat masa berlaku, ditampilkan sebagai kadaluarsa. */
+    private function terkirimLewatBerlaku(Builder $query): Builder
+    {
+        return $query->where('status', Quotation::STATUS_TERKIRIM)
+            ->whereNotNull('berlaku_sampai')
+            ->whereDate('berlaku_sampai', '<', now()->toDateString());
     }
 
     public function show(Quotation $quotation): View
