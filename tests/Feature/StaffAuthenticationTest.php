@@ -19,6 +19,39 @@ class StaffAuthenticationTest extends TestCase
             ->assertSee('Email petugas');
     }
 
+    public function test_forgot_password_opens_a_whatsapp_chat_with_the_admin(): void
+    {
+        config(['perusahaan.whatsapp' => '0812-3456-7890']);
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('https://wa.me/6281234567890?text=Halo%20Admin%2C%20saya%20lupa%20password', false)
+            ->assertSee('Hubungi admin lewat WhatsApp');
+    }
+
+    public function test_forgot_password_message_includes_the_email_only_after_a_failed_login(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Email%20akun%20saya%3A%20"', false);
+
+        $this->followingRedirects()
+            ->from(route('login'))
+            ->post(route('login.attempt'), ['email' => 'budi@perusahaan.co.id', 'password' => 'salah'])
+            ->assertOk()
+            ->assertSee('Email%20akun%20saya%3A%20budi%40perusahaan.co.id"', false);
+    }
+
+    public function test_forgot_password_falls_back_to_email_without_a_whatsapp_number(): void
+    {
+        config(['perusahaan.whatsapp' => '[ISI: Nomor WhatsApp]', 'perusahaan.email' => 'admin@perusahaan.co.id']);
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('mailto:admin@perusahaan.co.id', false)
+            ->assertDontSee('wa.me', false);
+    }
+
     #[DataProvider('roleRedirects')]
     public function test_staff_members_are_redirected_to_their_role_area(string $role, string $routeName): void
     {

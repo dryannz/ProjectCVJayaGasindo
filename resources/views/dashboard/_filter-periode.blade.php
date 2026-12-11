@@ -29,11 +29,15 @@
         </fieldset>
 
         <button type="submit" class="min-h-11 rounded-lg bg-[#0b1f3a] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#12315a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] active:bg-[#071a31]">Terapkan</button>
+        @if ($periode->pilihan !== \App\Services\Dashboard\DashboardPeriod::BULAN_INI || $periodeErrors->any())
+            <a href="{{ $aksi }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-[#0b1f3a] hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] active:bg-slate-100">Kembali ke bulan ini</a>
+        @endif
     </div>
 
-    <p class="mt-3 text-sm text-slate-600">
+    <p data-periode-bantuan class="mt-2 text-xs text-slate-500">Rentang manual maksimal {{ \App\Services\Dashboard\DashboardPeriod::MAKS_HARI }} hari.</p>
+
+    <p class="mt-3 text-sm text-slate-600" role="status" data-periode-status>
         Menampilkan <strong class="text-[#0b1f3a]">{{ $periode->label() }}</strong> ({{ number_format($periode->jumlahHari()) }} hari, WIB).
-        <span class="text-slate-500">Tanggal manual hanya dipakai bila memilih rentang manual, maksimal {{ \App\Services\Dashboard\DashboardPeriod::MAKS_HARI }} hari.</span>
     </p>
 
     @if ($periodeErrors->any())
@@ -63,10 +67,44 @@
                 const isManual = pilihan.value === 'manual';
                 manual.hidden = !isManual;
                 manual.disabled = !isManual;
+                form.querySelector('[data-periode-bantuan]').hidden = !isManual;
             };
 
             pilihan.addEventListener('change', sinkron);
             sinkron();
+
+            // Tanggal akhir dibatasi sejak tanggal awal, sehingga rentang yang salah tidak bisa dikirim.
+            const dari = form.querySelector('#dari');
+            const sampai = form.querySelector('#sampai');
+            const batasi = () => {
+                sampai.min = dari.value;
+                sampai.max = '';
+
+                if (dari.value) {
+                    const batas = new Date(`${dari.value}T00:00:00Z`);
+                    batas.setUTCDate(batas.getUTCDate() + {{ \App\Services\Dashboard\DashboardPeriod::MAKS_HARI - 1 }});
+                    sampai.max = batas.toISOString().slice(0, 10);
+                }
+            };
+            dari.addEventListener('change', batasi);
+            batasi();
+
+            const tombol = form.querySelector('button[type="submit"]');
+            const status = form.querySelector('[data-periode-status]');
+            const isiStatus = status.innerHTML;
+
+            form.addEventListener('submit', () => {
+                tombol.disabled = true;
+                tombol.textContent = 'Memuat...';
+                status.textContent = 'Memuat angka periode...';
+            });
+
+            // Tombol Kembali memulihkan halaman dari cache dengan tombol masih nonaktif.
+            window.addEventListener('pageshow', () => {
+                tombol.disabled = false;
+                tombol.textContent = 'Terapkan';
+                status.innerHTML = isiStatus;
+            });
         })();
     </script>
 @endpush

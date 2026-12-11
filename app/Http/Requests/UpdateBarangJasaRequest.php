@@ -23,7 +23,6 @@ class UpdateBarangJasaRequest extends FormRequest
             'unit' => ['required', 'string', 'max:30'],
             'mode_harga' => ['required', 'in:fix,rfq,khusus'],
             'price' => ['nullable', 'numeric', 'min:0.01'],
-            'stok' => ['nullable', 'integer', 'min:0'],
             'gambar' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_active' => ['sometimes', 'boolean'],
             'hapus_gambar' => ['sometimes', 'boolean'],
@@ -32,26 +31,18 @@ class UpdateBarangJasaRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $values = [];
-
-        if ($this->input('tipe') === 'jasa') {
-            $values['stok'] = null;
-        }
-
         if ($this->input('mode_harga') === 'rfq') {
-            $values['price'] = null;
-        }
-
-        if ($values !== []) {
-            $this->merge($values);
+            $this->merge(['price' => null]);
         }
     }
 
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            if ($this->input('tipe') === 'fisik' && ($this->input('stok') === null || $this->input('stok') === '')) {
-                $validator->errors()->add('stok', 'Stok wajib diisi untuk barang fisik.');
+            $produk = $this->route('barangJasa');
+
+            if ($this->input('tipe') === 'jasa' && $produk->tipe === 'fisik' && (int) $produk->stok > 0) {
+                $validator->errors()->add('tipe', 'Stok masih '.(int) $produk->stok.'. Koreksi menjadi 0 di modul Stok sebelum mengubah tipe menjadi jasa.');
             }
 
             if ($this->input('mode_harga') === 'fix' && ($this->input('price') === null || $this->input('price') === '')) {
@@ -80,8 +71,6 @@ class UpdateBarangJasaRequest extends FormRequest
             'mode_harga.in' => 'Mode harga tidak valid.',
             'price.numeric' => 'Harga harus berupa angka.',
             'price.min' => 'Harga harus lebih besar dari 0.',
-            'stok.integer' => 'Stok harus berupa angka bulat.',
-            'stok.min' => 'Stok tidak boleh kurang dari 0.',
             'gambar.file' => 'Gambar produk tidak valid.',
             'gambar.mimes' => 'Gambar harus berformat JPG, JPEG, PNG, atau WEBP.',
             'gambar.max' => 'Ukuran gambar maksimal 2 MB.',

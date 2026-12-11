@@ -281,21 +281,10 @@ class AdminPoTest extends TestCase
         $this->assertSame(4, (int) $product->fresh()->stok);
     }
 
-    public function test_product_form_stock_change_is_recorded_as_correction_and_services_have_no_mutation(): void
+    public function test_stock_correction_is_recorded_and_services_have_no_mutation(): void
     {
         $product = BarangJasa::factory()->create(['stok' => 2]);
-        $this->actingAs($this->admin)
-            ->put(route('admin.produk.update', $product), [
-                'tipe' => 'fisik',
-                'nama_barang' => $product->nama_barang,
-                'ukuran' => $product->ukuran,
-                'unit' => $product->unit,
-                'mode_harga' => 'fix',
-                'price' => 100000,
-                'stok' => 7,
-                'is_active' => 1,
-            ])
-            ->assertRedirect(route('admin.produk.index'));
+        app(StockService::class)->koreksi($product, 7, 'Hasil hitung ulang', $this->admin->idpetugas);
 
         $this->assertSame(7, (int) $product->fresh()->stok);
         $this->assertSame(StokMutasi::JENIS_KOREKSI, StokMutasi::query()->sole()->jenis);

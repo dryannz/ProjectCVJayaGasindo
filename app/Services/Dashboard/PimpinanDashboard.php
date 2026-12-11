@@ -2,10 +2,8 @@
 
 namespace App\Services\Dashboard;
 
-use App\Models\BarangJasa;
 use App\Models\DetailInvoice;
 use App\Models\Invoice;
-use App\Models\Kategori;
 use App\Models\Lead;
 use App\Models\Po;
 use App\Models\Quotation;
@@ -38,7 +36,7 @@ class PimpinanDashboard
      *     top_produk: Collection<int, array{nama: string, qty: int, nilai: int}>,
      *     work_order: array{per_status: array<string, int>, dibatalkan: int},
      *     stok: array{ringkasan: array{total_fisik_aktif: int, menipis: int, habis: int, batas_menipis: int}, daftar: Collection<int, array{idbarangjasa: string, nama_barang: string, kategori: string|null, unit: string|null, stok: int, status: string}>},
-     *     kpi: array{lead_per_jenis: array<string, int>, katalog_aktif: int, katalog_per_kategori: Collection<int, array{nama: string, jumlah: int}>, katalog_tanpa_kategori: int}
+     *     lead_per_jenis: array<string, int>
      * }
      */
     public function build(DashboardPeriod $periode, ?CarbonImmutable $hariIni = null): array
@@ -57,7 +55,7 @@ class PimpinanDashboard
                 'ringkasan' => $this->metrics->ringkasanStok(),
                 'daftar' => $this->metrics->daftarStokMenipis(self::BATAS_BARIS_STOK),
             ],
-            'kpi' => $this->kpi($periode),
+            'lead_per_jenis' => $this->leadPerJenis($periode),
         ];
     }
 
@@ -304,11 +302,11 @@ class PimpinanDashboard
     }
 
     /**
-     * Angka pendukung untuk KPI PRD yang dapat dihitung dari data: KPI-02 (isi katalog) dan KPI-03 (Lead dari RFQ).
+     * Lead dari RFQ pada periode ini, dipisah menurut jenis permintaan.
      *
-     * @return array{lead_per_jenis: array<string, int>, katalog_aktif: int, katalog_per_kategori: Collection<int, array{nama: string, jumlah: int}>, katalog_tanpa_kategori: int}
+     * @return array<string, int>
      */
-    public function kpi(DashboardPeriod $periode): array
+    public function leadPerJenis(DashboardPeriod $periode): array
     {
         $leads = $this->metrics->leadMasuk();
         $periode->filterWaktu($leads, 'leads.created_at');
@@ -318,26 +316,13 @@ class PimpinanDashboard
             ->groupBy('jenis')
             ->pluck('total', 'jenis');
 
-        $leadPerJenis = [];
+        $hasil = [];
 
         foreach (Lead::JENIS as $jenis => $label) {
-            $leadPerJenis[$jenis] = (int) ($perJenis[$jenis] ?? 0);
+            $hasil[$jenis] = (int) ($perJenis[$jenis] ?? 0);
         }
 
-        return [
-            'lead_per_jenis' => $leadPerJenis,
-            'katalog_aktif' => BarangJasa::query()->aktif()->count(),
-            'katalog_per_kategori' => Kategori::query()
-                ->withCount('barangJasaAktif')
-                ->orderBy('urutan')
-                ->orderBy('nama')
-                ->get()
-                ->map(fn (Kategori $kategori): array => [
-                    'nama' => $kategori->nama,
-                    'jumlah' => (int) $kategori->barang_jasa_aktif_count,
-                ]),
-            'katalog_tanpa_kategori' => BarangJasa::query()->aktif()->whereNull('kategori_id')->count(),
-        ];
+        return $hasil;
     }
 
     public static function persen(int $bagian, int $keseluruhan): ?int

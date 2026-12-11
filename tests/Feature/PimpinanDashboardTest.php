@@ -9,6 +9,7 @@ use App\Models\DetailPo;
 use App\Models\Invoice;
 use App\Models\Kategori;
 use App\Models\Lead;
+use App\Models\Petugas;
 use App\Models\Po;
 use App\Models\Quotation;
 use App\Models\SuratJalan;
@@ -293,23 +294,53 @@ class PimpinanDashboardTest extends TestCase
         $this->assertCount(10, $stok['daftar']);
     }
 
-    public function test_kpi_counts_leads_per_type_and_active_catalog_per_category(): void
+    public function test_leads_are_split_by_request_type_for_the_period(): void
     {
         $periode = $this->desember2026();
-        $gas = Kategori::factory()->create(['nama' => 'Gas', 'urutan' => 1]);
 
         Lead::factory()->count(2)->create(['created_at' => $this->wib('2026-12-05 08:00'), 'jenis' => 'jasa']);
         Lead::factory()->create(['created_at' => $this->wib('2026-12-05 08:00')]);
-        BarangJasa::factory()->count(2)->create(['kategori_id' => $gas->id]);
-        BarangJasa::factory()->nonaktif()->create(['kategori_id' => $gas->id]);
-        BarangJasa::factory()->create();
 
-        $kpi = app(PimpinanDashboard::class)->build($periode)['kpi'];
+        $perJenis = app(PimpinanDashboard::class)->build($periode)['lead_per_jenis'];
 
-        $this->assertSame(['produk' => 1, 'jasa' => 2, 'campuran' => 0], $kpi['lead_per_jenis']);
-        $this->assertSame(3, $kpi['katalog_aktif']);
-        $this->assertSame([['nama' => 'Gas', 'jumlah' => 2]], $kpi['katalog_per_kategori']->all());
-        $this->assertSame(1, $kpi['katalog_tanpa_kategori']);
+        $this->assertSame(['produk' => 1, 'jasa' => 2, 'campuran' => 0], $perJenis);
+    }
+
+    public function test_dashboard_page_shows_request_types_without_project_document_labels(): void
+    {
+        $this->desember2026();
+        Lead::factory()->create(['created_at' => $this->wib('2026-12-05 08:00')]);
+
+        $this->actingAs(Petugas::factory()->create(['role' => 'pimpinan']))
+            ->get(route('pimpinan.dashboard'))
+            ->assertOk()
+            ->assertSeeInOrder(['Corong penjualan', 'Jenis permintaan dari lead yang masuk', 'Tren bulanan'])
+            ->assertDontSee('KPI-0')
+            ->assertDontSee('Indikator PRD')
+            ->assertDontSee('E-Catalog');
+    }
+
+    public function test_money_comes_first_and_sections_state_their_period(): void
+    {
+        $this->desember2026();
+
+        $this->actingAs(Petugas::factory()->create(['role' => 'pimpinan']))
+            ->get(route('pimpinan.dashboard'))
+            ->assertOk()
+            ->assertSeeInOrder(['Ringkasan keuangan', 'Nilai tagihan', 'Nilai penerimaan', 'Piutang per 15 Desember 2026', 'Lead masuk', 'Invoice lewat jatuh tempo', 'Corong penjualan'])
+            ->assertSee('Periode 1 Desember 2026 – 31 Desember 2026')
+            ->assertDontSee('Kembali ke bulan ini');
+    }
+
+    public function test_a_different_period_can_be_reset_to_this_month(): void
+    {
+        $this->desember2026();
+
+        $this->actingAs(Petugas::factory()->create(['role' => 'pimpinan']))
+            ->get(route('pimpinan.dashboard', ['periode' => 'bulan_lalu']))
+            ->assertOk()
+            ->assertSee('Periode 1 November 2026 – 30 November 2026')
+            ->assertSee('Kembali ke bulan ini');
     }
 
     private function desember2026(): DashboardPeriod

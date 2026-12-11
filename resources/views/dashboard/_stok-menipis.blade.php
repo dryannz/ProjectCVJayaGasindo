@@ -45,7 +45,7 @@
                         <td class="py-3 pr-4 text-right font-bold tabular-nums text-[#0b1f3a]">{{ number_format($produk['stok'], 0, ',', '.') }} {{ $produk['unit'] }}</td>
                         <td class="py-3">
                             <span @class([
-                                'inline-flex rounded-full px-2.5 py-1 text-xs font-bold',
+                                'inline-flex rounded-lg px-2.5 py-1 text-xs font-bold',
                                 'bg-red-100 text-red-800' => $produk['status'] === 'Habis',
                                 'bg-yellow-100 text-yellow-900' => $produk['status'] !== 'Habis',
                             ])>{{ $produk['status'] }}</span>

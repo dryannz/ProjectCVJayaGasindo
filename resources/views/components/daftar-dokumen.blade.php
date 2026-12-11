@@ -1,22 +1,30 @@
 {{--
-    Satu bentuk halaman daftar untuk dokumen transaksi (Quotation, PO, Surat Jalan, Work Order, Invoice):
-    judul dan aksi utama, ringkasan status, pencarian, lalu tabel (kartu di layar kecil).
+    Satu bentuk halaman daftar untuk Lead Log dan dokumen transaksi (Quotation, PO, Surat Jalan, Work Order, Invoice):
+    judul dan aksi utama (bila ada), ringkasan status, pencarian, lalu tabel (kartu di layar kecil).
 
     $ringkasan : [kode status => ['label' => string, 'jumlah' => int, 'peringatan' => bool]]
     $baris     : tiap item berisi url, nomor, referensi (null|['label', 'url']), customer,
-                 tanggal, keteranganTanggal, nilai, status, statusKelas, peringatan.
+                 tanggal, keteranganTanggal, nilai, status, statusKelas, peringatan, dan
+                 keteranganCustomer (opsional).
+    $kelasFilter : susunan grid formulir bila filter tambahannya lebih dari satu.
 --}}
 @props([
     'judul',
     'deskripsi',
     'satuan',
     'rute',
-    'aksiLabel',
-    'aksiUrl',
+    'aksiLabel' => null,
+    'aksiUrl' => null,
+    'kategori' => 'Transaksi',
     'ringkasan',
     'total',
     'cariContoh',
     'kolomNilai' => 'Total',
+    'kolomNomor' => 'Nomor',
+    'kolomCustomer' => 'Customer',
+    'kolomTanggal' => 'Tanggal',
+    'nomorSatuBaris' => false,
+    'kelasFilter' => null,
     'baris',
     'halaman',
     'petunjukKosong',
@@ -41,11 +49,13 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Transaksi</p>
+            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">{{ $kategori }}</p>
             <h1 class="mt-2 text-3xl font-black text-[#0b1f3a] sm:text-4xl">{{ $judul }}</h1>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{{ $deskripsi }}</p>
         </div>
-        <a href="{{ $aksiUrl }}" class="{{ $tombolAksi }}">{{ $aksiLabel }}</a>
+        @if ($aksiUrl)
+            <a href="{{ $aksiUrl }}" class="{{ $tombolAksi }}">{{ $aksiLabel }}</a>
+        @endif
     </div>
 
     <nav class="grid grid-cols-2 gap-3 sm:grid-cols-3 {{ $kolomRingkasan }}" aria-label="Ringkasan status {{ $satuan }}">
@@ -70,8 +80,9 @@
 
     <form method="GET" action="{{ route($rute) }}" data-daftar-filter @class([
         'grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:items-end',
-        'md:grid-cols-[minmax(0,1fr)_12rem_auto]' => ! $filterTambahan,
-        'md:grid-cols-[1fr_1fr_auto] md:[&>div:first-of-type]:col-span-3 xl:grid-cols-[minmax(0,1fr)_10rem_12rem_auto] xl:[&>div:first-of-type]:col-span-1' => (bool) $filterTambahan,
+        $kelasFilter => (bool) $kelasFilter,
+        'md:grid-cols-[minmax(0,1fr)_12rem_auto]' => ! $kelasFilter && ! $filterTambahan,
+        'md:grid-cols-[1fr_1fr_auto] md:[&>div:first-of-type]:col-span-3 xl:grid-cols-[minmax(0,1fr)_10rem_12rem_auto] xl:[&>div:first-of-type]:col-span-1' => ! $kelasFilter && (bool) $filterTambahan,
     ])>
         <div>
             <label for="daftar-cari" class="{{ $label }}">Cari {{ $satuan }}</label>
@@ -109,7 +120,9 @@
                 @else
                     <p class="font-bold text-[#0b1f3a]">Belum ada {{ $satuan }}.</p>
                     <p class="mt-2 text-sm leading-6 text-slate-600">{{ $petunjukKosong }}</p>
-                    <a href="{{ $aksiUrl }}" class="mt-4 {{ $tombolAksi }}">{{ $aksiLabel }}</a>
+                    @if ($aksiUrl)
+                        <a href="{{ $aksiUrl }}" class="mt-4 {{ $tombolAksi }}">{{ $aksiLabel }}</a>
+                    @endif
                 @endif
             </div>
         @else
@@ -118,9 +131,9 @@
                     <caption class="sr-only">Daftar {{ $judul }}</caption>
                     <thead class="bg-[#0b1f3a] text-xs uppercase tracking-[0.12em] text-slate-200">
                         <tr>
-                            <th scope="col" class="px-4 py-4 font-bold">Nomor</th>
-                            <th scope="col" class="px-4 py-4 font-bold">Customer</th>
-                            <th scope="col" class="px-4 py-4 font-bold">Tanggal</th>
+                            <th scope="col" class="px-4 py-4 font-bold">{{ $kolomNomor }}</th>
+                            <th scope="col" class="px-4 py-4 font-bold">{{ $kolomCustomer }}</th>
+                            <th scope="col" class="px-4 py-4 font-bold">{{ $kolomTanggal }}</th>
                             <th scope="col" @class(['px-4 py-4 font-bold', 'text-right' => $kolomNilai === 'Total'])>{{ $kolomNilai }}</th>
                             <th scope="col" class="px-4 py-4 font-bold">Status</th>
                             <th scope="col" class="px-4 py-4 text-right font-bold">Aksi</th>
@@ -130,7 +143,7 @@
                         @foreach ($baris as $item)
                             <tr class="align-top hover:bg-slate-50">
                                 <td class="px-4 py-4">
-                                    <a href="{{ $item['url'] }}" class="{{ $tautanNomor }}">{{ $item['nomor'] }}</a>
+                                    <a href="{{ $item['url'] }}" @class([$tautanNomor, 'whitespace-nowrap' => $nomorSatuBaris])>{{ $item['nomor'] }}</a>
                                     @if ($item['referensi'])
                                         <p class="mt-1 text-xs text-slate-500">
                                             @if ($item['referensi']['url'])
@@ -141,7 +154,12 @@
                                         </p>
                                     @endif
                                 </td>
-                                <td class="px-4 py-4 font-bold text-[#0b1f3a]">{{ $item['customer'] }}</td>
+                                <td class="px-4 py-4 font-bold text-[#0b1f3a]">
+                                    {{ $item['customer'] }}
+                                    @if ($item['keteranganCustomer'] ?? null)
+                                        <p class="mt-1 text-xs font-normal text-slate-500">{{ $item['keteranganCustomer'] }}</p>
+                                    @endif
+                                </td>
                                 <td class="px-4 py-4 whitespace-nowrap text-slate-700">
                                     {{ $item['tanggal'] }}
                                     @if ($item['keteranganTanggal'])
@@ -173,6 +191,9 @@
                                 <span class="inline-flex rounded-lg px-2.5 py-1 text-xs font-bold {{ $item['statusKelas'] }}">{{ $item['status'] }}</span>
                             </span>
                             <span class="font-bold text-[#0b1f3a]">{{ $item['customer'] }}</span>
+                            @if ($item['keteranganCustomer'] ?? null)
+                                <span class="text-sm text-slate-600">{{ $item['keteranganCustomer'] }}</span>
+                            @endif
                             <span class="flex flex-wrap justify-between gap-2 text-sm text-slate-600">
                                 <span>{{ $item['tanggal'] }}</span>
                                 <span class="font-bold text-[#0b1f3a] tabular-nums">{{ $item['nilai'] }}</span>

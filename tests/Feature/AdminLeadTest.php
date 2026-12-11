@@ -51,6 +51,35 @@ class AdminLeadTest extends TestCase
             ->assertDontSee('Pelanggan Baru Satu');
     }
 
+    public function test_lead_list_shows_status_counts_and_who_is_asking(): void
+    {
+        $admin = Petugas::factory()->create();
+        Lead::factory()->create(['perusahaan' => 'PT Sumber Gas', 'telepon' => '081200000001']);
+        Lead::factory()->status('batal')->create();
+
+        $this->actingAs($admin)->get(route('admin.leads.index'))
+            ->assertOk()
+            ->assertSeeInOrder(['Ringkasan status lead', 'Semua', 'Baru', 'Sudah dihubungi', 'Jadi quotation', 'Batal'])
+            ->assertSee('PT Sumber Gas · 081200000001')
+            ->assertSee('Produk, 0 item')
+            ->assertSee('2 lead');
+    }
+
+    public function test_lead_list_can_be_filtered_by_type_and_date_then_cleared(): void
+    {
+        $admin = Petugas::factory()->create();
+        Lead::factory()->create(['nama' => 'Peminta Jasa', 'jenis' => 'jasa']);
+        Lead::factory()->create(['nama' => 'Peminta Produk']);
+
+        $this->actingAs($admin)->get(route('admin.leads.index', ['jenis' => 'jasa', 'dari' => now()->toDateString()]))
+            ->assertSee('Peminta Jasa')
+            ->assertDontSee('Peminta Produk')
+            ->assertSee('Hapus pencarian');
+
+        $this->actingAs($admin)->get(route('admin.leads.index', ['sampai' => now()->subDay()->toDateString()]))
+            ->assertSee('Tidak ada lead yang cocok.');
+    }
+
     public function test_admin_can_view_lead_detail_with_items(): void
     {
         $admin = Petugas::factory()->create();

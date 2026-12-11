@@ -64,7 +64,23 @@
                     <button type="submit" data-busy-label="Memeriksa akun..." class="min-h-12 w-full rounded-xl bg-[#0b1f3a] px-5 py-3 text-base font-extrabold text-white transition-colors hover:bg-[#15345d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] active:bg-[#071a31] disabled:bg-slate-600 motion-reduce:transition-none">Masuk ke area kerja</button>
                 </form>
 
-                <p class="mt-4 text-sm leading-6 text-slate-600">Lupa password? Hubungi admin.</p>
+                {{-- Password diganti oleh admin lewat menu Akun Petugas; tautan ini hanya membuka percakapan ke admin. --}}
+                @php
+                    // Email ikut di pesan hanya setelah login gagal; sebelum mencoba dibiarkan kosong.
+                    $emailGagal = $errors->any() && is_string(old('email')) ? old('email') : '';
+                    $pesanLupa = 'Halo Admin, saya lupa password akun petugas. Email akun saya: ';
+                    $waLupa = \App\Support\WhatsApp::urlPerusahaan($pesanLupa.$emailGagal);
+                    $emailAdmin = \App\Support\Perusahaan::isi('email');
+                    $urlLupa = $waLupa ?? ($emailAdmin ? 'mailto:'.$emailAdmin.'?subject='.rawurlencode('Lupa password akun petugas').'&body='.rawurlencode($pesanLupa.$emailGagal) : null);
+                @endphp
+                <p class="mt-4 flex flex-wrap items-center gap-x-1 text-sm leading-6 text-slate-600">
+                    <span>Lupa password?</span>
+                    @if ($urlLupa)
+                        <a href="{{ $urlLupa }}" @if ($waLupa) target="_blank" rel="noopener" @endif @if ($waLupa && $emailGagal !== '') data-lupa-password="{{ $pesanLupa }}" @endif class="inline-flex min-h-11 items-center rounded-lg px-1 font-bold text-[#0b1f3a] underline decoration-red-500 decoration-2 underline-offset-4 hover:bg-yellow-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Hubungi admin lewat {{ $waLupa ? 'WhatsApp' : 'email' }}</a>
+                    @else
+                        <span>Hubungi admin.</span>
+                    @endif
+                </p>
             </div>
         </main>
 

@@ -11,14 +11,32 @@
     $piutang = $dashboard['piutang'];
     $tanggalHariIni = $hariIni->locale('id')->translatedFormat('j F Y');
 
-    $kartuPeriode = [
-        ['label' => 'Lead masuk', 'nilai' => number_format($ringkasan['lead'], 0, ',', '.'), 'cara' => 'Lead dari RFQ menurut waktu masuk, tanpa yang batal.'],
-        ['label' => 'Quotation terbit', 'nilai' => number_format($ringkasan['quotation'], 0, ',', '.'), 'cara' => 'Quotation selain draf, menurut tanggal quotation.'],
-        ['label' => 'PO', 'nilai' => number_format($ringkasan['po'], 0, ',', '.'), 'cara' => 'PO selain yang batal, menurut tanggal order.'],
-        ['label' => 'Invoice terbit', 'nilai' => number_format($ringkasan['invoice'], 0, ',', '.'), 'cara' => 'Invoice yang tidak dibatalkan, menurut tanggal invoice.'],
-        ['label' => 'Nilai tagihan', 'nilai' => DashboardFormat::rupiah($ringkasan['nilai_tagihan']), 'cara' => 'Jumlah total invoice yang tidak dibatalkan, menurut tanggal invoice.', 'utama' => true],
-        ['label' => 'Nilai penerimaan', 'nilai' => DashboardFormat::rupiah($ringkasan['nilai_penerimaan']), 'cara' => 'Jumlah total invoice LUNAS, menurut tanggal lunas.', 'utama' => true],
+    $labelPeriode = 'Periode '.$periode->label();
+    $labelHariIni = 'Per '.$tanggalHariIni;
+
+    $kartuUang = [
+        ['label' => 'Nilai tagihan', 'nilai' => DashboardFormat::rupiah($ringkasan['nilai_tagihan']), 'keterangan' => number_format($ringkasan['invoice'], 0, ',', '.').' invoice pada periode ini'],
+        ['label' => 'Nilai penerimaan', 'nilai' => DashboardFormat::rupiah($ringkasan['nilai_penerimaan']), 'keterangan' => 'Sudah lunas pada periode ini'],
     ];
+
+    $kartuAktivitas = [
+        'Lead masuk' => $ringkasan['lead'],
+        'Quotation terbit' => $ringkasan['quotation'],
+        'PO' => $ringkasan['po'],
+        'Invoice terbit' => $ringkasan['invoice'],
+    ];
+
+    $caraHitung = [
+        'Nilai tagihan' => 'Jumlah total invoice yang tidak dibatalkan, menurut tanggal invoice.',
+        'Nilai penerimaan' => 'Jumlah total invoice lunas, menurut tanggal lunas.',
+        'Piutang' => 'Invoice yang tidak dibatalkan dan belum lunas, tidak dipengaruhi periode.',
+        'Lead masuk' => 'Lead dari RFQ menurut waktu masuk, tanpa yang batal.',
+        'Quotation terbit' => 'Quotation selain draf, menurut tanggal quotation.',
+        'PO' => 'PO selain yang batal, menurut tanggal order.',
+        'Invoice terbit' => 'Invoice yang tidak dibatalkan, menurut tanggal invoice.',
+    ];
+
+    $ringkasanBuka = 'flex min-h-11 cursor-pointer items-center rounded-lg text-sm font-bold text-[#0b1f3a] underline decoration-red-300 decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]';
 
     $trenLead = array_map(fn (array $bulan): array => [
         'label' => $bulan['label'],
@@ -43,55 +61,62 @@
             <div>
                 <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Laporan penjualan dan stok</p>
                 <h1 id="dashboard-title" class="mt-2 text-3xl font-black text-[#0b1f3a] sm:text-4xl">Dashboard Pimpinan</h1>
-                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Selamat datang, {{ $petugas->namapetugas }}. Halaman ini hanya untuk dibaca. Bagian bertanda "per hari ini" adalah posisi pada {{ $tanggalHariIni }} dan tidak dipengaruhi periode.</p>
+                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Selamat datang, {{ $petugas->namapetugas }}. Tiap bagian menyebutkan periode atau tanggal yang dipakai.</p>
             </div>
 
             @include('dashboard._filter-periode', ['aksi' => route('pimpinan.dashboard')])
         </section>
 
         <section aria-labelledby="ringkasan-title">
-            <h2 id="ringkasan-title" class="text-2xl font-black text-[#0b1f3a]">Ringkasan periode</h2>
-            <dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-                @foreach ($kartuPeriode as $kartu)
-                    <div @class([
-                        'flex flex-col rounded-2xl border p-4 shadow-sm',
-                        'border-[#0b1f3a]/20 bg-white' => $kartu['utama'] ?? false,
-                        'border-slate-200 bg-white' => ! ($kartu['utama'] ?? false),
-                    ])>
-                        <dt class="text-sm font-semibold text-slate-500">{{ $kartu['label'] }}</dt>
-                        <dd class="mt-2 text-2xl font-black tabular-nums break-words text-[#0b1f3a]">{{ $kartu['nilai'] }}</dd>
-                        <dd class="mt-2 text-xs leading-5 text-slate-500">{{ $kartu['cara'] }}</dd>
+            @include('dashboard._judul-bagian', ['keterangan' => $labelPeriode, 'judul' => 'Ringkasan keuangan', 'id' => 'ringkasan-title'])
+
+            <dl class="mt-4 grid gap-3 lg:grid-cols-3">
+                @foreach ($kartuUang as $kartu)
+                    <div class="flex flex-col rounded-2xl border border-[#0b1f3a] bg-[#0b1f3a] p-5 text-white shadow-sm">
+                        <dt class="text-sm font-semibold text-slate-200">{{ $kartu['label'] }}</dt>
+                        <dd class="mt-2 text-3xl font-black tabular-nums break-words">{{ $kartu['nilai'] }}</dd>
+                        <dd class="mt-2 text-sm text-slate-300">{{ $kartu['keterangan'] }}</dd>
+                    </div>
+                @endforeach
+                <div class="flex flex-col rounded-2xl border border-slate-300 bg-white p-5 shadow-sm">
+                    <dt class="text-sm font-semibold text-slate-600">Piutang per {{ $tanggalHariIni }}</dt>
+                    <dd class="mt-2 text-3xl font-black tabular-nums break-words text-[#0b1f3a]">{{ DashboardFormat::rupiah($piutang['nilai']) }}</dd>
+                    <dd class="mt-2 text-sm text-slate-600">{{ number_format($piutang['jumlah'], 0, ',', '.') }} invoice belum lunas</dd>
+                    @if ($piutang['lewat_jatuh_tempo_jumlah'] > 0)
+                        <dd class="mt-1 text-sm font-bold text-red-700">Lewat jatuh tempo {{ DashboardFormat::rupiah($piutang['lewat_jatuh_tempo_nilai']) }} ({{ number_format($piutang['lewat_jatuh_tempo_jumlah'], 0, ',', '.') }} invoice)</dd>
+                    @endif
+                </div>
+            </dl>
+
+            <dl class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+                @foreach ($kartuAktivitas as $label => $jumlah)
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <dt class="text-sm font-semibold text-slate-600">{{ $label }}</dt>
+                        <dd class="mt-1 text-2xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($jumlah, 0, ',', '.') }}</dd>
                     </div>
                 @endforeach
             </dl>
+
+            <details class="mt-2">
+                <summary class="{{ $ringkasanBuka }}">Cara hitung angka di atas</summary>
+                <dl class="mt-2 grid gap-x-8 gap-y-2 rounded-2xl border border-slate-200 bg-white p-4 text-sm md:grid-cols-2">
+                    @foreach ($caraHitung as $label => $penjelasan)
+                        <div>
+                            <dt class="font-bold text-[#0b1f3a]">{{ $label }}</dt>
+                            <dd class="leading-6 text-slate-600">{{ $penjelasan }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </details>
         </section>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="piutang-title">
-            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Per hari ini</p>
-            <h2 id="piutang-title" class="mt-2 text-2xl font-black text-[#0b1f3a]">Piutang</h2>
-            <p class="mt-1 text-sm text-slate-600">Invoice yang tidak dibatalkan dan berstatus BELUM LUNAS. Lewat jatuh tempo berarti tanggal jatuh tempo sebelum {{ $tanggalHariIni }}.</p>
+            @include('dashboard._judul-bagian', ['keterangan' => $labelHariIni, 'judul' => 'Invoice lewat jatuh tempo', 'id' => 'piutang-title'])
 
-            <dl class="mt-5 grid gap-3 sm:grid-cols-2">
-                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <dt class="text-sm font-semibold text-slate-500">Total piutang</dt>
-                    <dd class="mt-2 text-3xl font-black tabular-nums text-[#0b1f3a]">{{ DashboardFormat::rupiah($piutang['nilai']) }}</dd>
-                    <dd class="mt-1 text-sm text-slate-600">{{ number_format($piutang['jumlah'], 0, ',', '.') }} invoice belum lunas</dd>
-                </div>
-                <div @class([
-                    'rounded-xl border p-4',
-                    'border-red-200 bg-red-50' => $piutang['lewat_jatuh_tempo_jumlah'] > 0,
-                    'border-slate-200 bg-slate-50' => $piutang['lewat_jatuh_tempo_jumlah'] === 0,
-                ])>
-                    <dt class="text-sm font-semibold text-slate-600">Lewat jatuh tempo</dt>
-                    <dd class="mt-2 text-3xl font-black tabular-nums text-[#0b1f3a]">{{ DashboardFormat::rupiah($piutang['lewat_jatuh_tempo_nilai']) }}</dd>
-                    <dd class="mt-1 text-sm text-slate-600">{{ number_format($piutang['lewat_jatuh_tempo_jumlah'], 0, ',', '.') }} invoice</dd>
-                </div>
-            </dl>
-
-            <h3 class="mt-6 text-lg font-black text-[#0b1f3a]">5 invoice lewat jatuh tempo terbesar</h3>
             @if ($piutang['terbesar_lewat_jatuh_tempo']->isEmpty())
                 <p class="mt-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm font-semibold text-slate-500">Belum ada data. Tidak ada invoice yang lewat jatuh tempo.</p>
             @else
+                <p class="mt-1 text-sm text-slate-600">Menampilkan {{ $piutang['terbesar_lewat_jatuh_tempo']->count() }} dari {{ number_format($piutang['lewat_jatuh_tempo_jumlah'], 0, ',', '.') }} invoice, nilai terbesar lebih dulu.</p>
                 <div class="mt-3 overflow-x-auto">
                     <table class="w-full min-w-[34rem] text-left text-sm">
                         <thead class="text-xs uppercase tracking-[0.1em] text-slate-500">
@@ -121,9 +146,11 @@
         </section>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="corong-title">
-            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Menurut periode</p>
-            <h2 id="corong-title" class="mt-2 text-2xl font-black text-[#0b1f3a]">Corong penjualan</h2>
-            <p class="mt-1 max-w-3xl text-sm leading-6 text-slate-600">Dimulai dari lead yang masuk pada periode ini, lalu dihitung berapa yang berlanjut lewat dokumen yang terhubung (quotation dari lead, PO dari quotation, invoice dari PO), kapan pun dokumen lanjutannya dibuat. Quotation yang dibuat tanpa lead tidak masuk corong. Persentase dihitung terhadap tahap sebelumnya.</p>
+            @include('dashboard._judul-bagian', ['keterangan' => $labelPeriode, 'judul' => 'Corong penjualan', 'id' => 'corong-title'])
+            <details>
+                <summary class="{{ $ringkasanBuka }}">Cara hitung corong</summary>
+                <p class="max-w-3xl text-sm leading-6 text-slate-600">Dimulai dari lead yang masuk pada periode ini, lalu dihitung berapa yang berlanjut lewat dokumen yang terhubung (quotation dari lead, PO dari quotation, invoice dari PO), kapan pun dokumen lanjutannya dibuat. Quotation yang dibuat tanpa lead tidak masuk corong. Persentase dihitung terhadap tahap sebelumnya.</p>
+            </details>
 
             @if ($dashboard['corong'][0]['jumlah'] === 0)
                 <p class="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm font-semibold text-slate-500">Belum ada data. Tidak ada lead yang masuk pada periode ini.</p>
@@ -146,12 +173,23 @@
                         </li>
                     @endforeach
                 </ol>
+
+                <div class="mt-5 border-t border-slate-200 pt-4">
+                    <h3 class="text-sm font-bold text-slate-700">Jenis permintaan dari lead yang masuk</h3>
+                    <dl class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
+                        @foreach ($dashboard['lead_per_jenis'] as $jenis => $jumlah)
+                            <div class="flex items-baseline gap-2">
+                                <dt class="text-sm text-slate-600">{{ Lead::JENIS[$jenis] }}</dt>
+                                <dd class="text-lg font-black tabular-nums text-[#0b1f3a]">{{ number_format($jumlah, 0, ',', '.') }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </div>
             @endif
         </section>
 
         <section aria-labelledby="tren-title">
-            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">6 bulan terakhir, per hari ini</p>
-            <h2 id="tren-title" class="mt-2 text-2xl font-black text-[#0b1f3a]">Tren bulanan</h2>
+            @include('dashboard._judul-bagian', ['keterangan' => '6 bulan terakhir sampai '.$tanggalHariIni, 'judul' => 'Tren bulanan', 'id' => 'tren-title'])
             <div class="mt-4 grid gap-5 lg:grid-cols-2">
                 <figure class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                     <figcaption>
@@ -172,8 +210,7 @@
 
         <section class="grid gap-5 lg:grid-cols-2" aria-label="Customer dan produk teratas">
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Menurut periode</p>
-                <h2 class="mt-2 text-xl font-black text-[#0b1f3a]">5 customer dengan tagihan terbesar</h2>
+                @include('dashboard._judul-bagian', ['keterangan' => $labelPeriode, 'judul' => '5 customer dengan tagihan terbesar'])
                 <p class="mt-1 text-sm text-slate-600">Total invoice tidak batal, dikelompokkan menurut customer pada PO.</p>
                 @if ($dashboard['top_customer']->isEmpty())
                     <p class="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm font-semibold text-slate-500">Belum ada data.</p>
@@ -202,8 +239,7 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Menurut periode</p>
-                <h2 class="mt-2 text-xl font-black text-[#0b1f3a]">5 produk atau jasa dengan tagihan terbesar</h2>
+                @include('dashboard._judul-bagian', ['keterangan' => $labelPeriode, 'judul' => '5 produk atau jasa dengan tagihan terbesar'])
                 <p class="mt-1 text-sm text-slate-600">Jumlah baris invoice (qty × harga) sebelum diskon dan pajak invoice.</p>
                 @if ($dashboard['top_produk']->isEmpty())
                     <p class="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm font-semibold text-slate-500">Belum ada data.</p>
@@ -234,8 +270,7 @@
 
         <section class="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]" aria-label="Operasional">
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Menurut periode</p>
-                <h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Operasional</h2>
+                @include('dashboard._judul-bagian', ['keterangan' => $labelPeriode, 'judul' => 'Operasional'])
                 <h3 class="mt-4 text-sm font-bold text-slate-700">Work Order terbit, per status saat ini</h3>
                 <dl class="mt-3 grid grid-cols-2 gap-3">
                     @foreach ($dashboard['work_order']['per_status'] as $status => $jumlah)
@@ -255,50 +290,10 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Per hari ini</p>
-                <h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Stok per hari ini</h2>
+                @include('dashboard._judul-bagian', ['keterangan' => $labelHariIni, 'judul' => 'Stok produk'])
                 <p class="mt-1 text-sm text-slate-600">Produk fisik aktif yang menipis ({{ $dashboard['stok']['ringkasan']['batas_menipis'] }} atau kurang) atau habis, maksimal {{ \App\Services\Dashboard\PimpinanDashboard::BATAS_BARIS_STOK }} dari stok terendah.</p>
                 @include('dashboard._stok-menipis', ['stok' => $dashboard['stok'], 'tautanUbah' => false])
             </div>
-        </section>
-
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="kpi-title">
-            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Indikator PRD</p>
-            <h2 id="kpi-title" class="mt-2 text-2xl font-black text-[#0b1f3a]">Indikator yang terukur dari data</h2>
-
-            <div class="mt-5 grid gap-5 lg:grid-cols-2">
-                <div>
-                    <h3 class="text-sm font-bold text-slate-700">KPI-03 · Lead dari RFQ pada periode, per jenis</h3>
-                    <p class="mt-1 text-xs leading-5 text-slate-500">Setiap pengiriman RFQ ke WhatsApp tersimpan sebagai lead. Lead batal tidak dihitung.</p>
-                    <dl class="mt-3 grid grid-cols-3 gap-3">
-                        @foreach ($dashboard['kpi']['lead_per_jenis'] as $jenis => $jumlah)
-                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                                <dt class="text-xs font-semibold text-slate-500">{{ Lead::JENIS[$jenis] }}</dt>
-                                <dd class="mt-1 text-2xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($jumlah, 0, ',', '.') }}</dd>
-                            </div>
-                        @endforeach
-                    </dl>
-                </div>
-
-                <div>
-                    <h3 class="text-sm font-bold text-slate-700">KPI-02 · Isi E-Catalog per hari ini</h3>
-                    <p class="mt-1 text-xs leading-5 text-slate-500">{{ number_format($dashboard['kpi']['katalog_aktif'], 0, ',', '.') }} produk dan jasa aktif tampil di katalog. Kecocokan dengan data IKM tetap dicek manual.</p>
-                    @if ($dashboard['kpi']['katalog_per_kategori']->isEmpty())
-                        <p class="mt-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-center text-sm font-semibold text-slate-500">Belum ada data.</p>
-                    @else
-                        <ul class="mt-3 divide-y divide-slate-200 text-sm">
-                            @foreach ($dashboard['kpi']['katalog_per_kategori'] as $kategori)
-                                <li class="flex justify-between gap-4 py-2"><span class="text-slate-700">{{ $kategori['nama'] }}</span><strong class="tabular-nums text-[#0b1f3a]">{{ number_format($kategori['jumlah'], 0, ',', '.') }}</strong></li>
-                            @endforeach
-                            @if ($dashboard['kpi']['katalog_tanpa_kategori'] > 0)
-                                <li class="flex justify-between gap-4 py-2"><span class="text-slate-700">Tanpa kategori</span><strong class="tabular-nums text-[#0b1f3a]">{{ number_format($dashboard['kpi']['katalog_tanpa_kategori'], 0, ',', '.') }}</strong></li>
-                            @endif
-                        </ul>
-                    @endif
-                </div>
-            </div>
-
-            <p class="mt-5 border-t border-slate-200 pt-4 text-xs leading-5 text-slate-500">KPI-01, KPI-04, KPI-05, KPI-06, KPI-07, dan KPI-08 pada PRD diverifikasi lewat uji fungsional, review bersama IKM, dan UAT, sehingga tidak dihitung dari data di sini.</p>
         </section>
     </div>
 @endsection

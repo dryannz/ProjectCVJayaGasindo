@@ -21,6 +21,18 @@ document.addEventListener('click', (event) => {
     trigger.setAttribute('aria-label', shouldShow ? 'Sembunyikan password' : 'Tampilkan password');
 });
 
+// Setelah login gagal, pesan "lupa password" mengikuti email yang sedang tertulis,
+// sehingga salah ketik yang sudah diperbaiki tidak ikut terkirim.
+document.addEventListener('input', (event) => {
+    const link = document.querySelector('[data-lupa-password]');
+
+    if (!(link instanceof HTMLAnchorElement) || !(event.target instanceof HTMLInputElement) || event.target.id !== 'email') {
+        return;
+    }
+
+    link.href = `${link.href.split('?')[0]}?text=${encodeURIComponent(link.dataset.lupaPassword + event.target.value.trim())}`;
+});
+
 // Formulir bertanda data-submit-once: tombol dikunci selama pengiriman agar tidak terkirim dua kali.
 const setSubmitBusy = (form, isBusy) => {
     const button = form.querySelector('button[data-busy-label]');

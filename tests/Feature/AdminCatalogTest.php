@@ -208,13 +208,75 @@ class AdminCatalogTest extends TestCase
                 'unit' => 'pcs',
                 'mode_harga' => 'fix',
                 'price' => 150000,
-                'stok' => 6,
                 'is_active' => 1,
             ])
             ->assertRedirect(route('admin.produk.index'));
 
         $this->assertDatabaseHas('barang_jasa', ['idbarangjasa' => 'BRG-0012', 'nama_barang' => 'Nama diperbarui']);
         $this->assertDatabaseMissing('barang_jasa', ['idbarangjasa' => 'JSA-9999']);
+    }
+
+    public function test_editing_a_product_cannot_change_its_stock(): void
+    {
+        $petugas = Petugas::factory()->create(['role' => 'admin_sales']);
+        $produk = BarangJasa::factory()->create(['tipe' => 'fisik', 'stok' => 9]);
+
+        $this->actingAs($petugas)
+            ->get(route('admin.produk.edit', $produk))
+            ->assertOk()
+            ->assertSee('Stok saat ini')
+            ->assertSee(route('admin.stok.show', $produk), false)
+            ->assertDontSee('name="stok"', false);
+
+        $this->actingAs($petugas)
+            ->put(route('admin.produk.update', $produk), $this->dataUbahProduk(['stok' => 100]))
+            ->assertRedirect(route('admin.produk.index'));
+
+        $this->assertDatabaseHas('barang_jasa', ['idbarangjasa' => $produk->idbarangjasa, 'stok' => 9]);
+        $this->assertDatabaseCount('stok_mutasi', 0);
+    }
+
+    public function test_type_cannot_become_service_while_stock_remains(): void
+    {
+        $petugas = Petugas::factory()->create(['role' => 'admin_sales']);
+        $produk = BarangJasa::factory()->create(['tipe' => 'fisik', 'stok' => 3]);
+
+        $this->actingAs($petugas)
+            ->put(route('admin.produk.update', $produk), $this->dataUbahProduk(['tipe' => 'jasa']))
+            ->assertSessionHasErrors('tipe');
+
+        $this->assertDatabaseHas('barang_jasa', ['idbarangjasa' => $produk->idbarangjasa, 'tipe' => 'fisik', 'stok' => 3]);
+    }
+
+    public function test_changing_type_sets_stock_to_match_the_new_type(): void
+    {
+        $petugas = Petugas::factory()->create(['role' => 'admin_sales']);
+        $produk = BarangJasa::factory()->create(['tipe' => 'fisik', 'stok' => 0]);
+
+        $this->actingAs($petugas)->put(route('admin.produk.update', $produk), $this->dataUbahProduk(['tipe' => 'jasa']));
+        $this->assertNull($produk->refresh()->stok);
+
+        $this->actingAs($petugas)->put(route('admin.produk.update', $produk), $this->dataUbahProduk());
+        $this->assertSame(0, (int) $produk->refresh()->stok);
+        $this->assertSame('fisik', $produk->tipe);
+    }
+
+    /**
+     * @param  array<string, mixed>  $ubahan
+     * @return array<string, mixed>
+     */
+    private function dataUbahProduk(array $ubahan = []): array
+    {
+        return [
+            'tipe' => 'fisik',
+            'nama_barang' => 'Regulator',
+            'ukuran' => '1/2 inch',
+            'unit' => 'pcs',
+            'mode_harga' => 'fix',
+            'price' => 150000,
+            'is_active' => 1,
+            ...$ubahan,
+        ];
     }
 
     public function test_product_referenced_by_detail_po_cannot_be_deleted(): void

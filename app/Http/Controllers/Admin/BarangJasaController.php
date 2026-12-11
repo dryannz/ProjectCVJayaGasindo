@@ -98,13 +98,12 @@ class BarangJasaController extends Controller
         ]);
     }
 
-    public function update(UpdateBarangJasaRequest $request, BarangJasa $barangJasa, StockService $stockService): RedirectResponse
+    public function update(UpdateBarangJasaRequest $request, BarangJasa $barangJasa): RedirectResponse
     {
         $data = $request->validated();
         $oldImage = $barangJasa->gambar;
         $storedImage = null;
         $shouldDeleteOldImage = false;
-        $targetStock = $data['tipe'] === 'fisik' ? (int) ($data['stok'] ?? 0) : null;
 
         if (($data['gambar'] ?? null) instanceof UploadedFile) {
             $storedImage = $this->storeImage($data);
@@ -114,21 +113,17 @@ class BarangJasaController extends Controller
             $shouldDeleteOldImage = true;
         }
 
-        unset($data['hapus_gambar'], $data['stok']);
+        unset($data['hapus_gambar']);
+
+        // Stok hanya diubah lewat modul Stok; di sini cukup mengikuti pergantian tipe.
+        if ($data['tipe'] === 'jasa') {
+            $data['stok'] = null;
+        } elseif ($barangJasa->tipe === 'jasa') {
+            $data['stok'] = 0;
+        }
 
         try {
-            DB::transaction(function () use ($barangJasa, $data, $targetStock, $stockService): void {
-                $barangJasa->update($data);
-
-                if ($targetStock !== null) {
-                    $stockService->koreksi(
-                        $barangJasa,
-                        $targetStock,
-                        'Koreksi stok dari form produk',
-                        Auth::user()?->idpetugas,
-                    );
-                }
-            });
+            $barangJasa->update($data);
         } catch (Throwable $exception) {
             if ($storedImage !== null) {
                 Storage::disk('public')->delete($storedImage);

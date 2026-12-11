@@ -75,10 +75,22 @@
                 @error('price')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <div data-stock-field>
-                <label for="stok" class="text-sm font-bold text-[#0b1f3a]">Stok</label>
-                <input id="stok" name="stok" value="{{ old('stok', $barangJasa?->stok) }}" type="number" min="0" step="1" data-stock-input class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
-                <p data-stock-help class="mt-2 text-xs text-slate-500">Wajib untuk barang fisik.</p>
-                @error('stok')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
+                @if (! $isEdit)
+                    <label for="stok" class="text-sm font-bold text-[#0b1f3a]">Stok awal</label>
+                    <input id="stok" name="stok" value="{{ old('stok') }}" type="number" min="0" step="1" data-stock-input aria-describedby="stok-bantuan" class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
+                    <p id="stok-bantuan" class="mt-2 text-xs leading-5 text-slate-500">Wajib untuk barang fisik. Setelah disimpan, stok hanya diubah lewat modul Stok.</p>
+                    @error('stok')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
+                @elseif ($barangJasa->tipe === 'fisik')
+                    <p class="text-sm font-bold text-[#0b1f3a]">Stok saat ini</p>
+                    <div class="mt-2 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 py-1 pl-4 pr-1">
+                        <p class="text-sm font-bold tabular-nums text-[#0b1f3a]">{{ number_format((int) $barangJasa->stok, 0, ',', '.') }} {{ $barangJasa->unit }}</p>
+                        <a href="{{ route('admin.stok.show', $barangJasa) }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-[#0b1f3a] hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Buka kartu stok</a>
+                    </div>
+                    <p class="mt-2 text-xs leading-5 text-slate-500">Stok diubah lewat kartu stok (stok masuk atau koreksi) agar tercatat. Simpan perubahan di form ini dulu sebelum membukanya.</p>
+                @else
+                    <p class="text-sm font-bold text-[#0b1f3a]">Stok</p>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">Dimulai dari 0. Setelah disimpan, isi lewat modul Stok.</p>
+                @endif
             </div>
         </div>
     </section>
