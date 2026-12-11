@@ -39,7 +39,7 @@ class BarangJasaController extends Controller
             ->when($request->input('status') === 'aktif', fn ($query) => $query->where('is_active', true))
             ->when($request->input('status') === 'nonaktif', fn ($query) => $query->where('is_active', false))
             ->orderBy('nama_barang')
-            ->paginate(12)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('admin.produk.index', [

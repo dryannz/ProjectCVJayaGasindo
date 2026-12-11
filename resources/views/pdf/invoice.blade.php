@@ -2,6 +2,7 @@
 
 @section('document')
     @php
+        $persen = static fn ($nilai): string => rtrim(rtrim(number_format((float) $nilai, 2, ',', '.'), '0'), ',');
         $rows = $invoice->details->map(static fn ($detail): array => [
             'description' => $detail->nama_barang,
             'detail' => null,
@@ -10,67 +11,37 @@
             'unit_price' => $format::money($detail->harga_satuan, false),
             'amount' => $format::money($detail->jumlah, false),
         ])->all();
-        $discountLabel = $invoice->diskon_persen !== null && (float) $invoice->diskon_persen > 0
-            ? 'DISCOUNT '.$invoice->diskon_persen.'%'
-            : 'DISCOUNT';
-        $summary = [
-            ['label' => 'SUB TOTAL', 'value' => $format::money($invoice->subtotal)],
-            ['label' => $discountLabel, 'value' => '-'.$format::money($invoice->discount), 'hidden' => (float) $invoice->discount <= 0],
-            ['label' => 'PPN '.$invoice->ppn_persen.'%', 'value' => $format::money($invoice->ppn), 'hidden' => ! $invoice->kena_ppn || (float) $invoice->ppn <= 0],
-            ['label' => 'PPH '.$invoice->pph_persen.'%', 'value' => '-'.$format::money($invoice->pph), 'hidden' => ! $invoice->kena_pph || (float) $invoice->pph <= 0],
-            ['label' => 'TOTAL', 'value' => $format::money($invoice->total), 'total' => true],
-        ];
+        $totals = [['SUB TOTAL', $format::money($invoice->subtotal, false)]];
+        if ((float) $invoice->discount > 0) {
+            $totals[] = ['Discount', $format::money($invoice->discount, false)];
+        }
+        if ($invoice->kena_ppn && (float) $invoice->ppn > 0) {
+            $totals[] = ['PPN '.$persen($invoice->ppn_persen).'%', $format::money($invoice->ppn, false)];
+        }
+        if ($invoice->kena_pph && (float) $invoice->pph > 0) {
+            $totals[] = ['PPH', $format::money($invoice->pph, false)];
+        }
+        $totals[] = ['TOTAL', $format::money($invoice->total, false)];
+        $rincian = ['Date' => $format::date($invoice->date)]
+            + ($invoice->jatuh_tempo ? ['Jatuh Tempo' => $format::date($invoice->jatuh_tempo)] : [])
+            + [
+                'Inv. No' => $invoice->invno,
+                'PO. No' => $invoice->pono ?: '-',
+                'Project' => $format::value($invoice->project),
+                'Location' => $format::value($invoice->location),
+                'Rev.' => $format::value($invoice->rev, 'Rev- 00'),
+            ];
     @endphp
 
-    <table class="identity">
-        <tr>
-            <td class="identity-left">
-                <div class="identity-label">Kepada Yth :</div>
-                <div class="identity-name">{{ $recipient['name'] }}</div>
-                <div>{{ $recipient['address'] }}</div>
-                <div><span class="identity-label">Attn :</span> {{ $recipient['attn'] }}</div>
-            </td>
-            <td class="identity-right">
-                <table class="meta">
-                    <tr><td class="meta-label">Tanggal</td><td>{{ $format::date($invoice->date) }}</td></tr>
-                    <tr><td class="meta-label">Invoice No</td><td>{{ $invoice->invno }}</td></tr>
-                    <tr><td class="meta-label">PO No</td><td>{{ $invoice->pono ?: '-' }}</td></tr>
-                    <tr><td class="meta-label">Project</td><td>{{ $format::value($invoice->project) }}</td></tr>
-                    <tr><td class="meta-label">Location</td><td>{{ $format::value($invoice->location) }}</td></tr>
-                    <tr><td class="meta-label">Rev</td><td>{{ $format::value($invoice->rev, 'Rev- 00') }}</td></tr>
-                    <tr><td class="meta-label">Jatuh tempo</td><td>{{ $format::date($invoice->jatuh_tempo) }}</td></tr>
-                </table>
-            </td>
-        </tr>
-    </table>
+    @include('pdf.components.kepada', ['rincian' => $rincian, 'tebal' => ['PO. No'], 'attnTebal' => true])
 
-    <div class="title-bar">INVOICE PO NO: {{ $invoice->pono ?: '-' }}</div>
+    <div class="judul">INVOICE PO NO: {{ $invoice->pono ?: '-' }}</div>
 
-    @include('pdf.components.items-table', ['rows' => $rows, 'withPrices' => true])
+    @include('pdf.components.items-table', ['rows' => $rows, 'totals' => $totals])
 
-    @include('pdf.components.summary', ['lines' => $summary])
+    <div class="terbilang-kotak">TERBILANG {{ $format::terbilang($invoice->total) }}</div>
 
-    <div class="terbilang">TERBILANG {{ $format::terbilang($invoice->total) }}</div>
+    @include('pdf.components.syarat-bayar', ['judul' => 'Term of payment', 'baris' => $terms, 'denganRekening' => true])
 
-    <div class="section-title">Term of payment :</div>
-    @if ($terms !== [])
-        <ol class="terms">
-            @foreach ($terms as $term)
-                <li>{{ $term }}</li>
-            @endforeach
-        </ol>
-    @else
-        <div class="muted">-</div>
-    @endif
-
-    @if ($company['bank']['name'] || $company['bank']['number'] || $company['bank']['holder'])
-        <div class="section-title">Pembayaran melalui rekening :</div>
-        <div>
-            {{ $company['bank']['name'] ?: '-' }}
-            @if ($company['bank']['number']) No. {{ $company['bank']['number'] }} @endif
-            @if ($company['bank']['holder']) a.n. {{ $company['bank']['holder'] }} @endif
-        </div>
-    @endif
-
-    @include('pdf.components.signature', ['twoColumn' => false])
+    @include('pdf.components.signature', ['tanggal' => $invoice->date])
 @endsection

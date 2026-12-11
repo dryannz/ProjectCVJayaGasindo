@@ -20,7 +20,7 @@ class KategoriController extends Controller
                 ->withCount('barangJasa')
                 ->orderBy('urutan')
                 ->orderBy('nama')
-                ->paginate(15),
+                ->paginate(self::PER_PAGE),
         ]);
     }
 

@@ -41,6 +41,14 @@ class StockAdjustmentRequest extends FormRequest
             if ($this->input('action') === 'koreksi' && ! $this->filled('stok_baru')) {
                 $validator->errors()->add('stok_baru', 'Stok baru wajib diisi.');
             }
+
+            if ($this->input('action') === 'koreksi'
+                && $this->filled('stok_baru')
+                && $product?->tipe === 'fisik'
+                && ! $validator->errors()->has('stok_baru')
+                && (int) $this->input('stok_baru') === (int) $product->stok) {
+                $validator->errors()->add('stok_baru', "Stok aktual sama dengan stok tercatat ({$product->stok}). Tidak ada yang perlu dikoreksi.");
+            }
         });
     }
 
@@ -53,6 +61,10 @@ class StockAdjustmentRequest extends FormRequest
             'idbarangjasa.required' => 'Produk fisik wajib dipilih.',
             'idbarangjasa.exists' => 'Produk tidak ditemukan.',
             'keterangan.required' => 'Keterangan wajib diisi.',
+            'qty.integer' => 'Jumlah masuk harus berupa angka bulat.',
+            'qty.min' => 'Jumlah masuk minimal 1.',
+            'stok_baru.integer' => 'Stok aktual harus berupa angka bulat.',
+            'stok_baru.min' => 'Stok aktual tidak boleh kurang dari 0.',
         ];
     }
 }

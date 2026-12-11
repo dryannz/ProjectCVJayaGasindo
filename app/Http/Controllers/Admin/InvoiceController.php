@@ -45,7 +45,7 @@ class InvoiceController extends Controller
                 ->where('status_bayar', $status))
             ->latest('date')
             ->latest('created_at')
-            ->paginate(15)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         $statusCounts = Invoice::query()

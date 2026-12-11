@@ -6,6 +6,7 @@
     $customerTerpilih = old('idcust', $model?->idcust ?? ($customerSaran?->idcust));
     $modeCustomer = old('customer_mode', $model !== null || $customerTerpilih !== null ? 'existing' : 'baru');
     $barisAwal = old('items');
+    $ppnPersen = old('ppn_persen', \App\Support\Pajak::ppnPersenDari($model?->subtotal, $model?->diskon, $model?->ppn));
 
     if ($barisAwal === null) {
         $barisAwal = $model?->details?->map(fn ($d): array => [
@@ -42,7 +43,7 @@
     }
 @endphp
 
-<form method="POST" action="{{ $isEdit ? route('admin.quotation.update', $model) : route('admin.quotation.store') }}" class="space-y-8" data-quotation-form data-ppn-default="{{ old('ppn_persen', 0) }}">
+<form method="POST" action="{{ $isEdit ? route('admin.quotation.update', $model) : route('admin.quotation.store') }}" class="space-y-8" data-quotation-form data-ppn-default="{{ $ppnPersen }}">
     @csrf
     @if ($isEdit)
         @method('PUT')
@@ -185,8 +186,8 @@
                 @error('diskon')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <div>
-                <label for="ppn_persen" class="text-sm font-bold text-[#0b1f3a]">PPN (%) <span class="font-normal text-slate-500">(opsional, default 0)</span></label>
-                <input id="ppn_persen" type="number" min="0" max="100" step="0.5" name="ppn_persen" value="{{ old('ppn_persen', 0) }}" @disabled($isLocked) data-ppn class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 disabled:bg-slate-100">
+                <label for="ppn_persen" class="text-sm font-bold text-[#0b1f3a]">PPN (%) <span class="font-normal text-slate-500">(isi 0 jika tanpa PPN)</span></label>
+                <input id="ppn_persen" type="number" min="0" max="100" step="0.01" name="ppn_persen" value="{{ $ppnPersen }}" @disabled($isLocked) data-ppn class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 disabled:bg-slate-100">
                 @error('ppn_persen')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2">

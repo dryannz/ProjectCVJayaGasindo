@@ -102,18 +102,18 @@ class PdfDocumentTest extends TestCase
 
         $invoiceDocument = $factory->invoice($documents['invoice']);
         $invoiceHtml = view($invoiceDocument->view(), $invoiceDocument->viewData())->render();
-        $this->assertStringContainsString('Rp 1.234.567', $invoiceHtml);
+        $this->assertStringContainsString('1.234.567', $invoiceHtml);
 
         $workOrderDocument = $factory->workOrder($documents['workOrder']);
         $workOrderHtml = view($workOrderDocument->view(), $workOrderDocument->viewData())->render();
-        $this->assertStringNotContainsString('Unit Price (Rp)', $workOrderHtml);
-        $this->assertStringNotContainsString('Amount (Rp)', $workOrderHtml);
+        $this->assertStringNotContainsString('Unit Price', $workOrderHtml);
+        $this->assertStringNotContainsString('Amount', $workOrderHtml);
         $this->assertStringNotContainsString('Rp ', $workOrderHtml);
 
         $deliveryNoteDocument = $factory->deliveryNote($documents['suratJalan']);
         $deliveryNoteHtml = view($deliveryNoteDocument->view(), $deliveryNoteDocument->viewData())->render();
-        $this->assertStringNotContainsString('Unit Price (Rp)', $deliveryNoteHtml);
-        $this->assertStringNotContainsString('Amount (Rp)', $deliveryNoteHtml);
+        $this->assertStringNotContainsString('Unit Price', $deliveryNoteHtml);
+        $this->assertStringNotContainsString('Amount', $deliveryNoteHtml);
         $this->assertStringNotContainsString('Rp ', $deliveryNoteHtml);
     }
 

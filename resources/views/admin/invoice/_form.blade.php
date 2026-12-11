@@ -2,8 +2,11 @@
     $isEdit = $invoice !== null;
     $formAction = $isEdit ? route('admin.invoice.update', $invoice) : route('admin.invoice.store', $po);
     $selectedQuantities = $invoice?->details?->mapWithKeys(fn ($detail) => [$detail->source_type.':'.$detail->source_id => $detail->qty])->all() ?? [];
-    $defaultPpn = $invoice?->ppn_persen ?? 11;
-    $defaultPph = $invoice?->pph_persen ?? 2;
+    $defaultPpn = (float) $invoice?->ppn_persen > 0 ? $invoice->ppn_persen : \App\Support\Pajak::ppnPersen();
+    $defaultPph = (float) $invoice?->pph_persen > 0 ? $invoice->pph_persen : \App\Support\Pajak::pphPersen();
+    // PPh 23 hanya untuk jasa: otomatis dicentang bila ada item Work Order yang dapat ditagihkan.
+    $sudahAdaJasa = $invoice?->details?->contains(fn ($detail) => $detail->source_type === 'work_order') ?? false;
+    $defaultKenaPph = $sudahAdaJasa ? $invoice->kena_pph : $availableItems->contains('source_type', 'work_order');
 @endphp
 
 <form method="POST" action="{{ $formAction }}" class="space-y-6">
@@ -117,19 +120,20 @@
             <div class="mt-5 grid gap-3 sm:grid-cols-2">
                 <label class="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 text-sm font-bold text-slate-800">
                     <input type="hidden" name="kena_ppn" value="0">
-                    <input type="checkbox" name="kena_ppn" value="1" @checked(old('kena_ppn', $invoice?->kena_ppn ?? ((float) $po->ppn > 0))) class="h-5 w-5 rounded border-slate-300 text-[#0b1f3a] focus:ring-yellow-300">
+                    <input type="checkbox" name="kena_ppn" value="1" @checked(old('kena_ppn', $invoice?->kena_ppn ?? true)) class="h-5 w-5 rounded border-slate-300 text-[#0b1f3a] focus:ring-yellow-300">
                     <span>Kenakan PPN</span>
                     <input aria-label="Persentase PPN" name="ppn_persen" type="number" min="0" max="100" step="0.01" value="{{ old('ppn_persen', $defaultPpn) }}" class="ml-auto min-h-10 w-20 rounded-lg border border-slate-300 px-2 text-right text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
                     <span class="text-sm text-slate-500">%</span>
                 </label>
                 <label class="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 text-sm font-bold text-slate-800">
                     <input type="hidden" name="kena_pph" value="0">
-                    <input type="checkbox" name="kena_pph" value="1" @checked(old('kena_pph', $invoice?->kena_pph ?? false)) class="h-5 w-5 rounded border-slate-300 text-[#0b1f3a] focus:ring-yellow-300">
-                    <span>Kenakan PPh</span>
-                    <input aria-label="Persentase PPh" name="pph_persen" type="number" min="0" max="100" step="0.01" value="{{ old('pph_persen', $defaultPph) }}" class="ml-auto min-h-10 w-20 rounded-lg border border-slate-300 px-2 text-right text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
+                    <input type="checkbox" name="kena_pph" value="1" @checked(old('kena_pph', $defaultKenaPph)) class="h-5 w-5 rounded border-slate-300 text-[#0b1f3a] focus:ring-yellow-300">
+                    <span>Kenakan PPh 23</span>
+                    <input aria-label="Persentase PPh 23" name="pph_persen" type="number" min="0" max="100" step="0.01" value="{{ old('pph_persen', $defaultPph) }}" class="ml-auto min-h-10 w-20 rounded-lg border border-slate-300 px-2 text-right text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
                     <span class="text-sm text-slate-500">%</span>
                 </label>
             </div>
+            <p class="mt-2 text-sm leading-6 text-slate-600">PPh 23 hanya dihitung dari item jasa (Work Order). Item barang (Surat Jalan) tidak ikut dipotong.</p>
             <div class="mt-5">
                 <label for="invoice-payment-note" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Catatan pembayaran</label>
                 <textarea id="invoice-payment-note" name="catatan_pembayaran" rows="4" class="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">{{ old('catatan_pembayaran', $invoice?->catatan_pembayaran) }}</textarea>

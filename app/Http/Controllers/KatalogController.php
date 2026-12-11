@@ -26,7 +26,7 @@ class KatalogController extends Controller
 
         $products = $this->filteredProducts($request)
             ->orderBy('nama_barang')
-            ->paginate(12)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('pages.katalog.index', [
@@ -44,7 +44,7 @@ class KatalogController extends Controller
         $products = $this->filteredProducts($request)
             ->where('kategori_id', $kategori->getKey())
             ->orderBy('nama_barang')
-            ->paginate(12)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('pages.katalog.kategori', [

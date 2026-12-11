@@ -1,39 +1,52 @@
 @php
     $withPrices = $withPrices ?? true;
+    $totals = $totals ?? [];
 @endphp
 
-<table class="items">
-    <thead style="display: table-header-group;">
+<table class="grid">
+    <thead>
     <tr>
-        <th class="number">No</th>
-        <th class="description-cell">Description</th>
-        <th class="qty">Volume</th>
+        <th rowspan="2" style="width: {{ $withPrices ? 6 : 10 }}%">No</th>
+        <th rowspan="2" style="width: {{ $withPrices ? 44 : 51 }}%">Description</th>
+        <th colspan="2">Volume</th>
         @if ($withPrices)
-            <th class="unit-price">Unit Price (Rp)</th>
-            <th class="amount">Amount (Rp)</th>
+            <th style="width: 17%">Unit Price</th>
+            <th style="width: 17%">Amount</th>
+        @endif
+    </tr>
+    <tr>
+        <th style="width: {{ $withPrices ? 7 : 10 }}%">Qty</th>
+        <th style="width: {{ $withPrices ? 9 : 29 }}%">Unit</th>
+        @if ($withPrices)
+            <th>Rp</th>
+            <th>Rp</th>
         @endif
     </tr>
     </thead>
     <tbody>
     @forelse ($rows as $index => $row)
         <tr>
-            <td class="number">{{ $index + 1 }}</td>
-            <td class="description-cell">
+            <td class="tengah">{{ $index + 1 }}</td>
+            <td>
                 {{ $row['description'] }}
                 @if (! empty($row['detail']))
-                    <span class="unit">{{ $row['detail'] }}</span>
+                    <div class="muted">{{ $row['detail'] }}</div>
                 @endif
             </td>
-            <td class="qty">{{ $row['qty'] }}<span class="unit">{{ $row['unit'] ?: '-' }}</span></td>
+            <td class="tengah">{{ $row['qty'] }}</td>
+            <td class="tengah">{{ $row['unit'] ?: '-' }}</td>
             @if ($withPrices)
-                <td class="unit-price">{{ $row['unit_price'] }}</td>
-                <td class="amount">{{ $row['amount'] }}</td>
+                @if ($row['unit_price'] === null)
+                    <td colspan="2" class="tengah">Harga sesuai penawaran</td>
+                @else
+                    <td class="kanan">{{ $row['unit_price'] }}</td>
+                    <td class="kanan">{{ $row['amount'] }}</td>
+                @endif
             @endif
         </tr>
     @empty
-        <tr>
-            <td colspan="{{ $withPrices ? 5 : 3 }}" class="empty-row">Belum ada item pada dokumen ini.</td>
-        </tr>
+        <tr><td colspan="{{ $withPrices ? 6 : 4 }}" class="tengah">Belum ada item pada dokumen ini.</td></tr>
     @endforelse
+    @include('pdf.components.summary', ['lines' => $totals])
     </tbody>
 </table>

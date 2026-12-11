@@ -5,14 +5,12 @@
 <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm print:border-0 print:shadow-none" aria-label="Kop surat penawaran">
     <div class="flex flex-wrap items-start justify-between gap-4 border-b-4 border-double border-[#0b1f3a] pb-5">
         <div class="flex items-start gap-4">
-            @if (($perusahaan['logo'] ?? null) !== null)
-                <img src="{{ asset($perusahaan['logo']) }}" alt="Logo {{ $perusahaan['nama'] ?? 'perusahaan' }}" width="64" height="64" class="h-16 w-16 object-contain">
-            @endif
+            <x-logo :teks="null" class="h-16 w-16" width="64" height="64" :alt="'Logo '.($perusahaan['nama'] ?? 'perusahaan')" />
             <div>
                 <p class="text-xl font-black uppercase tracking-wide text-[#0b1f3a]">{{ $perusahaan['nama'] ?? 'CV Mandiri Jaya Gasindo Engineering' }}</p>
                 <p class="mt-1 max-w-md text-xs leading-5 text-slate-600">{{ $perusahaan['alamat'] ?? '-' }}</p>
                 <p class="mt-1 text-xs text-slate-600">
-                    @if (($perusahaan['telepon'] ?? null) !== null)Telp: {{ $perusahaan['telepon'] }} &middot; @endif
+                    @if ($telepon = \App\Support\Perusahaan::isi('telepon'))Telp: {{ $telepon }} &middot; @endif
                     @if (($perusahaan['email'] ?? null) !== null){{ $perusahaan['email'] }}@endif
                 </p>
             </div>

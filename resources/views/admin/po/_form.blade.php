@@ -2,8 +2,9 @@
     $formPo = $po ?? null;
     $sourceItems = $formPo?->details ?? $quotation->details;
     $isEdit = $formPo !== null;
-    $taxBase = (float) ($formPo?->subtotal ?? 0) - (float) ($formPo?->diskon ?? 0);
-    $ppnPersen = $taxBase > 0 ? round(((float) ($formPo?->ppn ?? 0) / $taxBase) * 100, 2) : 0;
+    // PO baru mengikuti PPN penawaran yang disetujui, supaya totalnya sama.
+    $acuanPajak = $formPo ?? $quotation;
+    $ppnPersen = \App\Support\Pajak::ppnPersenDari($acuanPajak->subtotal, $acuanPajak->diskon, $acuanPajak->ppn);
 @endphp
 
 <form method="POST" action="{{ $isEdit ? route('admin.po.update', $formPo) : route('admin.po.store') }}" class="space-y-6">
@@ -49,7 +50,7 @@
     </section>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <div class="grid gap-5 sm:grid-cols-3"><div><label for="diskon" class="text-sm font-bold text-[#0b1f3a]">Diskon</label><input id="diskon" name="diskon" type="number" min="0" value="{{ old('diskon', $formPo?->diskon ?? 0) }}" class="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300"></div><div><label for="ppn_persen" class="text-sm font-bold text-[#0b1f3a]">PPN (%)</label><input id="ppn_persen" name="ppn_persen" type="number" min="0" max="100" step="0.01" value="{{ old('ppn_persen', $ppnPersen) }}" class="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300"></div><div><label for="catatan" class="text-sm font-bold text-[#0b1f3a]">Catatan</label><textarea id="catatan" name="catatan" rows="3" maxlength="5000" class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">{{ old('catatan', $formPo?->catatan) }}</textarea></div></div>
+        <div class="grid gap-5 sm:grid-cols-3"><div><label for="diskon" class="text-sm font-bold text-[#0b1f3a]">Diskon</label><input id="diskon" name="diskon" type="number" min="0" value="{{ old('diskon', $formPo?->diskon ?? $quotation->diskon ?? 0) }}" class="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300"></div><div><label for="ppn_persen" class="text-sm font-bold text-[#0b1f3a]">PPN (%)</label><input id="ppn_persen" name="ppn_persen" type="number" min="0" max="100" step="0.01" value="{{ old('ppn_persen', $ppnPersen) }}" class="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300"></div><div><label for="catatan" class="text-sm font-bold text-[#0b1f3a]">Catatan</label><textarea id="catatan" name="catatan" rows="3" maxlength="5000" class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">{{ old('catatan', $formPo?->catatan) }}</textarea></div></div>
     </section>
 
     <div class="flex flex-wrap justify-end gap-3"><a href="{{ $isEdit ? route('admin.po.show', $formPo) : route('admin.po.index') }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-5 text-sm font-bold text-[#0b1f3a] transition hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Batal</a><button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-red-600 px-5 text-sm font-bold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">{{ $isEdit ? 'Simpan perubahan' : 'Simpan PO draft' }}</button></div>

@@ -389,6 +389,8 @@ class InvoiceService
     {
         $input = [
             'subtotal' => array_sum(array_map(fn (array $item): int => (int) $item['jumlah'], $items)),
+            // Item jasa berasal dari Work Order, item barang dari Surat Jalan.
+            'subtotal_jasa' => $this->subtotalJasa($items),
             'diskon_persen' => array_key_exists('diskon_persen', $data) ? $data['diskon_persen'] : $invoice?->diskon_persen,
             'discount' => array_key_exists('discount', $data) ? $data['discount'] : $invoice?->discount,
             'kena_ppn' => array_key_exists('kena_ppn', $data) ? $data['kena_ppn'] : $invoice?->kena_ppn,
@@ -398,6 +400,14 @@ class InvoiceService
         ];
 
         return InvoiceCalculator::calculate($input);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    private function subtotalJasa(array $items): int
+    {
+        return (int) collect($items)->where('source_type', 'work_order')->sum('jumlah');
     }
 
     /**
@@ -429,7 +439,7 @@ class InvoiceService
             'kena_ppn' => (bool) ($data['kena_ppn'] ?? false),
             'ppn_persen' => $data['ppn_persen'] ?? 0,
             'ppn' => $calculation['ppn'],
-            'kena_pph' => (bool) ($data['kena_pph'] ?? false),
+            'kena_pph' => $calculation['pph'] > 0,
             'pph_persen' => $data['pph_persen'] ?? 0,
             'pph' => $calculation['pph'],
             'pono' => $po->pono,

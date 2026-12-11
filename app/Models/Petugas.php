@@ -6,10 +6,21 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class Petugas extends Authenticatable
 {
     use HasFactory, Notifiable;
+
+    /** @var array<string, string> */
+    public const ROLES = [
+        'admin_sales' => 'Admin / Sales',
+        'teknisi' => 'Teknisi',
+        'pimpinan' => 'Pimpinan',
+    ];
+
+    /** Relasi yang mencatat petugas sebagai pembuat atau penanggung jawab data. */
+    public const RELASI_RIWAYAT = ['po', 'quotations', 'stokMutasi', 'workOrders', 'suratJalans', 'invoices', 'leadsDitangani'];
 
     protected $table = 'petugas';
 
@@ -55,5 +66,49 @@ class Petugas extends Authenticatable
     public function workOrders(): HasMany
     {
         return $this->hasMany(WorkOrder::class, 'idpetugas', 'idpetugas');
+    }
+
+    public function quotations(): HasMany
+    {
+        return $this->hasMany(Quotation::class, 'idpetugas', 'idpetugas');
+    }
+
+    public function suratJalans(): HasMany
+    {
+        return $this->hasMany(SuratJalan::class, 'idpetugas', 'idpetugas');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'idpetugas', 'idpetugas');
+    }
+
+    public function leadsDitangani(): HasMany
+    {
+        return $this->hasMany(Lead::class, 'ditangani_oleh', 'idpetugas');
+    }
+
+    /** Akun yang sudah tercatat pada data tidak boleh dihapus agar riwayatnya tetap jelas. */
+    public function punyaRiwayat(): bool
+    {
+        if (! array_key_exists('po_exists', $this->attributes)) {
+            $this->loadExists(self::RELASI_RIWAYAT);
+        }
+
+        return collect(self::RELASI_RIWAYAT)
+            ->contains(fn (string $relasi): bool => (bool) $this->getAttribute(Str::snake($relasi).'_exists'));
+    }
+
+    public function jumlahWorkOrderBelumSelesai(): int
+    {
+        return $this->workOrders()
+            ->whereNotIn('status', [WorkOrder::STATUS_SELESAI, WorkOrder::STATUS_DIBATALKAN])
+            ->count();
+    }
+
+    /** Alamat berakhiran .test tidak bisa dipakai sungguhan: akun bawaan untuk uji coba. */
+    public function isAkunContoh(): bool
+    {
+        return Str::endsWith(Str::lower($this->email), '.test');
     }
 }

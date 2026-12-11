@@ -295,4 +295,38 @@ class AdminQuotationTest extends TestCase
 
         $this->assertModelMissing($customer);
     }
+
+    public function test_form_baru_memakai_ppn_default_dari_config(): void
+    {
+        config(['perusahaan.pajak.ppn_persen' => 12]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.quotation.create'))
+            ->assertOk()
+            ->assertSee('name="ppn_persen" value="12"', false);
+    }
+
+    public function test_form_edit_mempertahankan_ppn_yang_tersimpan(): void
+    {
+        $customer = Customer::factory()->create();
+        $this->actingAs($this->admin)
+            ->post(route('admin.quotation.store'), $this->payloadQuotation($customer, ['ppn_persen' => 5]))
+            ->assertSessionHasNoErrors();
+        $quotation = Quotation::query()->sole();
+
+        $this->get(route('admin.quotation.edit', $quotation))
+            ->assertOk()
+            ->assertSee('name="ppn_persen" value="5"', false);
+    }
+
+    public function test_form_edit_tanpa_ppn_tetap_nol(): void
+    {
+        $customer = Customer::factory()->create();
+        $this->actingAs($this->admin)
+            ->post(route('admin.quotation.store'), $this->payloadQuotation($customer))
+            ->assertSessionHasNoErrors();
+
+        $this->get(route('admin.quotation.edit', Quotation::query()->sole()))
+            ->assertSee('name="ppn_persen" value="0"', false);
+    }
 }

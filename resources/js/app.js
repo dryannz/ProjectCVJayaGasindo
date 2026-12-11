@@ -18,6 +18,94 @@ document.addEventListener('click', (event) => {
 
     field.type = shouldShow ? 'text' : 'password';
     trigger.textContent = shouldShow ? 'Sembunyikan' : 'Tampilkan';
-    trigger.setAttribute('aria-pressed', String(shouldShow));
     trigger.setAttribute('aria-label', shouldShow ? 'Sembunyikan password' : 'Tampilkan password');
+});
+
+// Formulir bertanda data-submit-once: tombol dikunci selama pengiriman agar tidak terkirim dua kali.
+const setSubmitBusy = (form, isBusy) => {
+    const button = form.querySelector('button[data-busy-label]');
+
+    if (!(button instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    button.dataset.idleLabel ??= button.textContent;
+    button.disabled = isBusy;
+    button.textContent = isBusy ? button.dataset.busyLabel : button.dataset.idleLabel;
+    form.setAttribute('aria-busy', String(isBusy));
+};
+
+document.addEventListener('submit', (event) => {
+    if (event.target instanceof HTMLFormElement && event.target.matches('[data-submit-once]')) {
+        setSubmitBusy(event.target, true);
+    }
+});
+
+// Saat halaman dipulihkan lewat tombol Kembali, tombol harus aktif lagi.
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+        document.querySelectorAll('form[data-submit-once]').forEach((form) => setSubmitBusy(form, false));
+    }
+});
+
+// Popup stok masuk dan koreksi pada halaman stok dan kartu stok.
+const formatAngka = new Intl.NumberFormat('id-ID');
+
+const updateStockPreview = (dialog) => {
+    const input = dialog.querySelector('[data-stock-input]');
+    const preview = dialog.querySelector('[data-stock-preview]');
+    const current = Number(dialog.dataset.stock);
+    const entered = Number(input.value);
+
+    if (input.value === '' || !Number.isInteger(entered) || entered < 0) {
+        preview.textContent = '';
+
+        return;
+    }
+
+    const next = dialog.dataset.stockDialog === 'masuk' ? current + entered : entered;
+    const difference = next - current;
+
+    preview.textContent = difference === 0
+        ? `Stok tidak berubah (${formatAngka.format(current)}).`
+        : `Stok ${formatAngka.format(current)} menjadi ${formatAngka.format(next)} (${difference > 0 ? '+' : ''}${formatAngka.format(difference)}).`;
+};
+
+document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+
+    event.target.closest('[data-dialog-close]')?.closest('dialog')?.close();
+
+    const opener = event.target.closest('[data-stock-open]');
+    const dialog = opener ? document.querySelector(`[data-stock-dialog="${opener.dataset.stockOpen}"]`) : null;
+
+    if (!(dialog instanceof HTMLDialogElement)) {
+        return;
+    }
+
+    dialog.dataset.stock = opener.dataset.productStock;
+    dialog.querySelector('[data-stock-id]').value = opener.dataset.productId;
+    dialog.querySelector('[data-stock-name]').textContent = opener.dataset.productName;
+    dialog.querySelector('[data-stock-current]').textContent = formatAngka.format(Number(opener.dataset.productStock));
+    dialog.querySelector('[data-stock-input]').value = '';
+    dialog.querySelector('[data-stock-note]').value = '';
+    dialog.querySelector('[data-stock-error]')?.remove();
+    updateStockPreview(dialog);
+    dialog.showModal();
+});
+
+document.addEventListener('input', (event) => {
+    const dialog = event.target instanceof Element ? event.target.closest('[data-stock-dialog]') : null;
+
+    if (dialog) {
+        updateStockPreview(dialog);
+    }
+});
+
+// Popup dibuka kembali bila kiriman sebelumnya gagal validasi.
+document.querySelectorAll('dialog[data-open-on-load]').forEach((dialog) => {
+    updateStockPreview(dialog);
+    dialog.showModal();
 });

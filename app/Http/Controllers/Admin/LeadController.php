@@ -40,7 +40,7 @@ class LeadController extends Controller
             ->when($request->filled('dari'), fn (Builder $query) => $query->whereDate('created_at', '>=', $request->date('dari')))
             ->when($request->filled('sampai'), fn (Builder $query) => $query->whereDate('created_at', '<=', $request->date('sampai')))
             ->latest()
-            ->paginate(15)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('admin.leads.index', [

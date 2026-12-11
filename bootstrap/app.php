@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
 
+        // Ganti password mengeluarkan sesi lama akun tersebut.
+        $middleware->authenticateSessions();
+
         $middleware->redirectGuestsTo(fn (): string => route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

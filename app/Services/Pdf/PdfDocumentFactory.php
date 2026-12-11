@@ -2,6 +2,7 @@
 
 namespace App\Services\Pdf;
 
+use App\Models\DetailPo;
 use App\Models\Invoice;
 use App\Models\Po;
 use App\Models\Quotation;
@@ -93,7 +94,11 @@ final class PdfDocumentFactory
 
     public function invoice(Invoice $invoice): PdfDocument
     {
-        $invoice->loadMissing(['po.customer', 'details']);
+        $invoice->loadMissing(['po.customer', 'po.details.barangJasa', 'details']);
+
+        // Kop invoice penjualan barang berbeda dengan invoice yang memuat jasa.
+        $semuaBarang = $invoice->po?->details->isNotEmpty() === true
+            && $invoice->po->details->every(static fn (DetailPo $detail): bool => $detail->barangJasa?->tipe === 'fisik');
 
         return new PdfDocument(
             title: 'INVOICE',
@@ -102,7 +107,7 @@ final class PdfDocumentFactory
             view: 'pdf.invoice',
             data: [
                 'invoice' => $invoice,
-                'company' => $this->company('invoice', 'invoice'),
+                'company' => $this->company($semuaBarang ? 'invoice_gas' : 'invoice', 'invoice'),
                 'recipient' => $this->recipient($invoice->po?->customer, $invoice->attn ?: $invoice->po?->customer?->pic),
                 'terms' => PdfFormatter::lines($invoice->syarat_pembayaran),
                 'format' => PdfFormatter::class,
@@ -124,7 +129,7 @@ final class PdfDocumentFactory
             'name' => PdfFormatter::value(config('perusahaan.nama')),
             'address' => PdfFormatter::value(config('perusahaan.alamat')),
             'email' => PdfFormatter::value(config('perusahaan.email'), ''),
-            'phone' => $this->optional(config('perusahaan.telepon')),
+            'city' => $this->optional(config('perusahaan.kota')),
             'npwp' => $this->optional(config('perusahaan.npwp')),
             'description' => $this->optional(config('perusahaan.deskripsi_usaha.'.$descriptionKey)),
             'logo' => $this->localImage(config('perusahaan.logo')),

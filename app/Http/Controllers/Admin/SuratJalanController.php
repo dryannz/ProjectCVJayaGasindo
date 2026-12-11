@@ -40,7 +40,7 @@ class SuratJalanController extends Controller
             ->when(array_key_exists($jenis, SuratJalan::JENIS), fn (Builder $query) => $query->where('jenis', $jenis))
             ->latest('tgl')
             ->latest('created_at')
-            ->paginate(15)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('admin.surat-jalan.index', [

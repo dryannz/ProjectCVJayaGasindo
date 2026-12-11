@@ -1,4 +1,4 @@
-﻿@extends('layouts.layout', ['title' => 'Kontak'])
+@extends('layouts.layout', ['title' => 'Kontak'])
 
 @section('content')
 <section class="bg-[#0b1f3a] px-5 py-16 text-white lg:px-8">
@@ -42,15 +42,20 @@
     <div>
         <div class="rounded-2xl bg-slate-100 p-6 sm:p-8">
             <h2 class="text-2xl font-black text-[#0b1f3a]">Informasi kontak</h2>
-            <div class="mt-6 space-y-4 text-slate-600">
-                <p><strong class="text-[#0b1f3a]">Telepon</strong><br>+62 812-0000-0000</p>
-                <p><strong class="text-[#0b1f3a]">Email</strong><br>info@jayagasindo.com</p>
-                <p><strong class="text-[#0b1f3a]">Jam operasional</strong><br>Senin–Sabtu, 08.00–17.00 WIB</p>
+            @php($tautanKontak = 'inline-flex min-h-11 items-center break-all font-semibold text-[#0b1f3a] underline hover:text-red-700 focus-visible:outline-2 focus-visible:outline-[#0b1f3a]')
+            <dl class="mt-6 space-y-4 text-slate-600">
+                @if ($alamat = \App\Support\Perusahaan::isi('alamat'))<div><dt class="font-bold text-[#0b1f3a]">Alamat</dt><dd>{{ $alamat }}</dd></div>@endif
+                @if ($telepon = \App\Support\Perusahaan::isi('telepon'))<div><dt class="font-bold text-[#0b1f3a]">Telepon</dt><dd><a href="{{ \App\Support\Perusahaan::urlTelepon() }}" class="{{ $tautanKontak }}">{{ $telepon }}</a></dd></div>@endif
+                @if ($urlWhatsApp = \App\Support\Perusahaan::urlWhatsApp())<div><dt class="font-bold text-[#0b1f3a]">WhatsApp</dt><dd><a href="{{ $urlWhatsApp }}" target="_blank" rel="noopener" class="{{ $tautanKontak }}">{{ \App\Support\Perusahaan::isi('whatsapp') }}</a></dd></div>@endif
+                @if ($email = \App\Support\Perusahaan::isi('email'))<div><dt class="font-bold text-[#0b1f3a]">Email</dt><dd><a href="mailto:{{ $email }}" class="{{ $tautanKontak }}">{{ $email }}</a></dd></div>@endif
+                @if ($jam = \App\Support\Perusahaan::isi('jam_operasional'))<div><dt class="font-bold text-[#0b1f3a]">Jam operasional</dt><dd>{{ $jam }}</dd></div>@endif
+            </dl>
+        </div>
+        @if ($urlPeta = \App\Support\Perusahaan::urlPeta())
+            <div class="mt-6 overflow-hidden rounded-2xl bg-slate-200">
+                <iframe title="Peta lokasi {{ config('perusahaan.nama') }}" src="{{ $urlPeta }}" class="h-72 w-full border-0" loading="lazy" width="600" height="288"></iframe>
             </div>
-        </div>
-        <div class="mt-6 overflow-hidden rounded-2xl bg-slate-200">
-            <iframe title="Lokasi MG Jaya Gasindo" src="https://www.google.com/maps?q=Jakarta%20Indonesia&output=embed" class="h-72 w-full border-0" loading="lazy"></iframe>
-        </div>
+        @endif
     </div>
 </section>
 @endsection

@@ -6,6 +6,7 @@ class InvoiceCalculator
 {
     /**
      * Hitung invoice dengan rupiah bulat. PPh menjadi pengurang total.
+     * Bila array memuat subtotal_jasa, PPh hanya dikenakan atas bagian jasa setelah diskon.
      *
      * @param  array<string, mixed>|int  $subtotalOrInput
      * @return array{subtotal:int,discount:int,diskon_persen:float|int|null,base:int,ppn:int,pph:int,total:int}
@@ -19,6 +20,8 @@ class InvoiceCalculator
         bool $kenaPph = false,
         float|int|string|null $pphPersen = null,
     ): array {
+        $subtotalJasa = null;
+
         if (is_array($subtotalOrInput)) {
             $input = $subtotalOrInput;
             $subtotal = self::toInteger($input['subtotal'] ?? 0);
@@ -28,6 +31,7 @@ class InvoiceCalculator
             $ppnPersen = $input['ppn_persen'] ?? null;
             $kenaPph = self::toBoolean($input['kena_pph'] ?? false);
             $pphPersen = $input['pph_persen'] ?? null;
+            $subtotalJasa = isset($input['subtotal_jasa']) ? self::toInteger($input['subtotal_jasa']) : null;
         } else {
             $subtotal = self::toInteger($subtotalOrInput);
         }
@@ -38,7 +42,10 @@ class InvoiceCalculator
         $diskon = min(max($diskon, 0), $subtotal);
         $base = $subtotal - $diskon;
         $ppn = $kenaPpn ? self::percentageAmount($base, $ppnPersen ?? 0) : 0;
-        $pph = $kenaPph ? self::percentageAmount($base, $pphPersen ?? 0) : 0;
+        $dasarPph = $subtotalJasa === null
+            ? $base
+            : ($subtotal > 0 ? intdiv(($base * min($subtotalJasa, $subtotal)) + intdiv($subtotal, 2), $subtotal) : 0);
+        $pph = $kenaPph ? self::percentageAmount($dasarPph, $pphPersen ?? 0) : 0;
 
         return [
             'subtotal' => $subtotal,

@@ -1,6 +1,6 @@
 @extends('layouts.layout', [
     'title' => $barangJasa->nama_barang,
-    'description' => $barangJasa->deskripsi ?: $barangJasa->nama_barang . ' dari CV. Mandiri Jaya Gasindo Engineering.',
+    'description' => $barangJasa->deskripsi ?: $barangJasa->nama_barang . ' dari ' . config('perusahaan.nama') . '.',
 ])
 
 @section('content')

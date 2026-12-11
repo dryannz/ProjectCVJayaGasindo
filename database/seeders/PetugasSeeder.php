@@ -12,6 +12,11 @@ class PetugasSeeder extends Seeder
 
     public function run(): void
     {
+        // Akun contoh hanya untuk database kosong. Setelah ada akun, data asli tidak boleh ditimpa.
+        if (Petugas::query()->exists()) {
+            return;
+        }
+
         // Password sementara PTG001: AdminSales123!
         // Password sementara PTG002: Teknisi123!
         // Password sementara PTG003: Pimpinan123!
@@ -43,10 +48,7 @@ class PetugasSeeder extends Seeder
         ];
 
         foreach ($petugas as $data) {
-            Petugas::updateOrCreate(
-                ['idpetugas' => $data['idpetugas']],
-                $data,
-            );
+            Petugas::create($data);
         }
     }
 }

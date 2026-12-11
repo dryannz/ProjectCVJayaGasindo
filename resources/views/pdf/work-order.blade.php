@@ -8,57 +8,54 @@
             'qty' => $detail->qty,
             'unit' => $detail->detailPo?->unit,
         ])->all();
+        $catatan = $workOrder->catatan_admin ?: $workOrder->catatan_teknisi ?: $workOrder->alasan_batal;
     @endphp
 
-    <table class="identity">
-        <tr>
-            <td class="identity-left">
-                <div class="identity-label">Kepada Yth :</div>
-                <div class="identity-name">{{ $recipient['name'] }}</div>
-                <div>{{ $recipient['address'] }}</div>
-                <div><span class="identity-label">Attn :</span> {{ $recipient['attn'] }}</div>
-            </td>
-            <td class="identity-right">
-                <table class="meta">
-                    <tr><td class="meta-label">Tanggal</td><td>{{ $format::date($workOrder->tanggal_terbit) }}</td></tr>
-                    <tr><td class="meta-label">WO No</td><td>{{ $workOrder->nomor_wo }}</td></tr>
-                    <tr><td class="meta-label">PO No</td><td>{{ $workOrder->pono ?: '-' }}</td></tr>
-                    <tr><td class="meta-label">Project</td><td>{{ $format::value($workOrder->po?->project_name) }}</td></tr>
-                    <tr><td class="meta-label">Location</td><td>{{ $format::value($workOrder->lokasi_pekerjaan) }}</td></tr>
-                    <tr><td class="meta-label">Rev</td><td>Rev- 00</td></tr>
-                </table>
-            </td>
-        </tr>
-    </table>
+    @include('pdf.components.kepada', ['rincian' => [
+        'Date' => $format::date($workOrder->tanggal_terbit),
+        'WO. No' => $workOrder->nomor_wo,
+        'PO. No' => $workOrder->pono ?: '-',
+        'Project' => $format::value($workOrder->po?->project_name),
+        'Location' => $format::value($workOrder->lokasi_pekerjaan),
+        'Rev.' => 'Rev- 00',
+    ]])
 
-    <div class="title-bar">WORK ORDER</div>
+    <div class="judul">WORK ORDER</div>
 
     @include('pdf.components.items-table', ['rows' => $rows, 'withPrices' => false])
 
-    <div class="section-title">Uraian pekerjaan :</div>
-    <div class="notes">{{ $workOrder->uraian_pekerjaan ?: '-' }}</div>
+    <div class="syarat">
+        <div class="syarat-judul">Uraian pekerjaan :</div>
+        <div class="notes">{{ $workOrder->uraian_pekerjaan ?: '-' }}</div>
+    </div>
 
     @if ($workOrder->keluhan_tangki)
-        <div class="section-title">Keluhan tangki :</div>
-        <div class="notes">{{ $workOrder->keluhan_tangki }}</div>
+        <div class="syarat">
+            <div class="syarat-judul">Keluhan tangki :</div>
+            <div class="notes">{{ $workOrder->keluhan_tangki }}</div>
+        </div>
     @endif
 
-    <div class="section-title">Teknisi dan jadwal :</div>
-    <table class="meta page-break-avoid">
-        <tr><td class="meta-label">Teknisi</td><td>{{ $workOrder->petugas?->namapetugas ?: 'Belum ditugaskan' }}</td></tr>
-        <tr><td class="meta-label">Mulai</td><td>{{ $format::date($workOrder->tanggal_mulai) }}</td></tr>
-        <tr><td class="meta-label">Selesai</td><td>{{ $format::date($workOrder->tanggal_selesai) }}</td></tr>
-        <tr><td class="meta-label">BAST</td><td>{{ $format::date($workOrder->tanggal_bast) }}</td></tr>
-    </table>
+    <div class="syarat">
+        <div class="syarat-judul">Teknisi dan jadwal :</div>
+        <table class="rincian">
+            <tr><td class="label">Teknisi</td><td class="titik">:</td><td>{{ $workOrder->petugas?->namapetugas ?: 'Belum ditugaskan' }}</td></tr>
+            <tr><td class="label">Mulai</td><td class="titik">:</td><td>{{ $format::date($workOrder->tanggal_mulai) }}</td></tr>
+            <tr><td class="label">Selesai</td><td class="titik">:</td><td>{{ $format::date($workOrder->tanggal_selesai) }}</td></tr>
+            <tr><td class="label">BAST</td><td class="titik">:</td><td>{{ $format::date($workOrder->tanggal_bast) }}</td></tr>
+        </table>
+    </div>
 
-    @if ($workOrder->catatan_admin || $workOrder->catatan_teknisi || $workOrder->alasan_batal)
-        <div class="section-title">Catatan :</div>
-        <div class="notes">{{ $workOrder->catatan_admin ?: $workOrder->catatan_teknisi ?: $workOrder->alasan_batal }}</div>
+    @if ($catatan)
+        <div class="syarat">
+            <div class="syarat-judul">Catatan :</div>
+            <div class="notes">{{ $catatan }}</div>
+        </div>
     @endif
 
-    @include('pdf.components.signature', [
-        'twoColumn' => true,
-        'leftTitle' => 'Teknisi',
-        'leftName' => $workOrder->petugas?->namapetugas,
-    ])
+    @include('pdf.components.signature', ['kiri' => [
+        'judul' => 'Teknisi',
+        'pihak' => 'Pelaksana pekerjaan',
+        'nama' => $workOrder->petugas?->namapetugas,
+    ]])
 @endsection

@@ -43,7 +43,7 @@ class QuotationController extends Controller
             ->when(array_key_exists($status, Quotation::STATUSES) && $status !== Quotation::STATUS_KADALUARSA, fn (Builder $query) => $query->where('status', $status))
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
-            ->paginate(15)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('admin.quotation.index', [

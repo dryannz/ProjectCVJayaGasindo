@@ -37,4 +37,21 @@ class InvoiceCalculatorTest extends TestCase
         $this->assertSame(11, $result['ppn']);
         $this->assertSame(111, $result['total']);
     }
+
+    public function test_withholding_tax_applies_only_to_the_service_share_after_discount(): void
+    {
+        $result = InvoiceCalculator::calculate([
+            'subtotal' => 1_000_000,
+            'subtotal_jasa' => 400_000,
+            'diskon_persen' => 10,
+            'kena_ppn' => true,
+            'ppn_persen' => 11,
+            'kena_pph' => true,
+            'pph_persen' => 2,
+        ]);
+
+        $this->assertSame(99_000, $result['ppn']);
+        $this->assertSame(7_200, $result['pph']);
+        $this->assertSame(991_800, $result['total']);
+    }
 }

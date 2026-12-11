@@ -73,6 +73,20 @@ class StaffAuthenticationTest extends TestCase
         $this->assertSame('Email atau password salah.', session('errors')->first('email'));
     }
 
+    public function test_failed_login_shows_the_message_on_the_form_and_keeps_the_email(): void
+    {
+        $this->followingRedirects()
+            ->from(route('login'))
+            ->post(route('login.attempt'), [
+                'email' => 'tidak-ada@example.test',
+                'password' => 'salah',
+            ])
+            ->assertOk()
+            ->assertSee('Email atau password salah.')
+            ->assertSee('value="tidak-ada@example.test"', false)
+            ->assertSee('aria-invalid="true"', false);
+    }
+
     public function test_guest_is_redirected_to_login_from_admin_area(): void
     {
         $this->get(route('admin.dashboard'))

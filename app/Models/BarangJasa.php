@@ -71,6 +71,30 @@ class BarangJasa extends Model
         $query->where('is_active', true);
     }
 
+    public function scopeStokHabis(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull('stok')->orWhere('stok', '<=', 0));
+    }
+
+    public function scopeStokMenipis(Builder $query, int $batas): void
+    {
+        $query->where('stok', '>', 0)->where('stok', '<=', $batas);
+    }
+
+    /**
+     * @return 'habis'|'menipis'|'aman'
+     */
+    public function statusStok(int $batas): string
+    {
+        $stok = (int) $this->stok;
+
+        return match (true) {
+            $stok <= 0 => 'habis',
+            $stok <= $batas => 'menipis',
+            default => 'aman',
+        };
+    }
+
     public function getRouteKeyName(): string
     {
         return 'idbarangjasa';

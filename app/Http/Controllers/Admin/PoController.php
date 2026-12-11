@@ -37,7 +37,7 @@ class PoController extends Controller
             })
             ->when(array_key_exists($status, Po::STATUSES), fn (Builder $query) => $query->where('status', $status))
             ->latest('created_at')
-            ->paginate(15)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('admin.po.index', [

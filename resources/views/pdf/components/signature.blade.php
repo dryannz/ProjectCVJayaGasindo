@@ -1,39 +1,29 @@
+{{-- Blok tanda tangan: perusahaan di kanan, dan penerima atau teknisi di kiri bila diisi. --}}
 @php
-    $twoColumn = $twoColumn ?? false;
-    $leftTitle = $leftTitle ?? 'Penerima';
-    $leftName = $leftName ?? null;
+    $kiri = $kiri ?? null;
+    $tanggal = $tanggal ?? null;
 @endphp
 
-<table class="signature {{ $twoColumn ? 'two-column-box' : '' }}">
+<table class="ttd {{ $kiri ? 'ttd-kotak' : '' }}">
     <tr>
-        @if ($twoColumn)
-            <td>
-                <div>{{ $leftTitle }} :</div>
-                <div class="muted">{{ $leftName ?: 'Nama penerima' }}</div>
-                <div class="signature-space"></div>
-                <div>(____________________)</div>
-            </td>
-        @endif
-        <td @if (! $twoColumn) colspan="2" @endif>
-            <div>Hormat kami,</div>
-            <div>{{ $company['name'] }}</div>
-            <div class="signature-images">
-                @if ($company['stamp'])
-                    <img src="{{ $company['stamp'] }}" alt="Cap perusahaan" width="72" height="42" class="stamp">
+        <td>
+            @if ($kiri)
+                <div>{{ $kiri['judul'] }} :</div>
+                <div>{{ $kiri['pihak'] }}</div>
+                <div class="ruang-ttd"></div>
+                <div>( {{ $kiri['nama'] ?: '______________________' }} )</div>
+                @if (! empty($kiri['catatan']))
+                    <div class="muted">{{ $kiri['catatan'] }}</div>
                 @endif
-                @if ($company['signature'])
-                    <img src="{{ $company['signature'] }}" alt="Tanda tangan perusahaan" width="72" height="42" class="signature-image">
-                @endif
-            </div>
-            <div class="signature-space"></div>
-            @if ($company['signer']['name'])
-                <div class="signer-name">{{ $company['signer']['name'] }}</div>
-            @else
-                <div class="muted">Nama penandatangan belum diisi</div>
             @endif
-            @if ($company['signer']['role'])
-                <div class="muted">{{ $company['signer']['role'] }}</div>
+        </td>
+        <td>
+            @if ($tanggal && $company['city'])
+                <div>{{ $company['city'] }}, {{ $format::date($tanggal) }}</div>
             @endif
+            <div>{{ $kiri ? 'Hormat Kami :' : 'Hormat kami,' }}</div>
+            <div style="text-transform: uppercase">{{ $company['name'] }}</div>
+            @include('pdf.components.cap-ttd')
         </td>
     </tr>
 </table>

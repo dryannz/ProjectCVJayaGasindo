@@ -1,6 +1,6 @@
 @extends('layouts.layout', [
     'title' => 'Keranjang RFQ',
-    'description' => 'Kumpulkan produk dan jasa yang Anda butuhkan, lalu minta penawaran dari CV. Mandiri Jaya Gasindo Engineering lewat WhatsApp.',
+    'description' => 'Kumpulkan produk dan jasa yang Anda butuhkan, lalu minta penawaran dari ' . config('perusahaan.nama') . ' lewat WhatsApp.',
 ])
 
 @section('content')

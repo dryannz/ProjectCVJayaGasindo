@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LeadController;
+use App\Http\Controllers\Admin\PetugasController;
 use App\Http\Controllers\Admin\PoController;
 use App\Http\Controllers\Admin\QuotationController;
 use App\Http\Controllers\Admin\StokController;
@@ -132,6 +133,15 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
 
     Route::get('/stok', [StokController::class, 'index'])->name('stok.index');
     Route::post('/stok/penyesuaian', [StokController::class, 'adjust'])->name('stok.adjust');
+    Route::get('/stok/{barangJasa}', [StokController::class, 'show'])->name('stok.show');
+
+    Route::get('/petugas', [PetugasController::class, 'index'])->name('petugas.index');
+    Route::get('/petugas/create', [PetugasController::class, 'create'])->name('petugas.create');
+    Route::post('/petugas', [PetugasController::class, 'store'])->name('petugas.store');
+    Route::get('/petugas/{petugas}/edit', [PetugasController::class, 'edit'])->name('petugas.edit');
+    Route::put('/petugas/{petugas}', [PetugasController::class, 'update'])->name('petugas.update');
+    Route::patch('/petugas/{petugas}/status', [PetugasController::class, 'toggleStatus'])->name('petugas.status');
+    Route::delete('/petugas/{petugas}', [PetugasController::class, 'destroy'])->name('petugas.destroy');
 });
 
 Route::middleware(['auth', 'role:teknisi'])->group(function (): void {

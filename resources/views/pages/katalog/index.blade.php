@@ -1,6 +1,6 @@
 @extends('layouts.layout', [
     'title' => 'Katalog Produk & Jasa',
-    'description' => 'Jelajahi katalog produk dan jasa CV. Mandiri Jaya Gasindo Engineering untuk kebutuhan gas industri, media, dan instalasi.',
+    'description' => 'Jelajahi katalog produk dan jasa ' . config('perusahaan.nama') . ' untuk kebutuhan gas industri, media, dan instalasi.',
 ])
 
 @section('content')
@@ -27,7 +27,7 @@
 
     <section class="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
         <div class="grid gap-10 lg:grid-cols-[15rem_1fr]">
-            <aside class="h-fit lg:sticky lg:top-28">
+            <aside class="h-fit min-w-0 lg:sticky lg:top-28">
                 <div class="flex items-end justify-between gap-4">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-[0.16em] text-red-600">Jelajah</p>

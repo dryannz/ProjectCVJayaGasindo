@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Area kerja teknisi CV. Mandiri Jaya Gasindo Engineering.">
+    <meta name="description" content="Area kerja teknisi {{ config('perusahaan.nama') }}.">
     <meta name="theme-color" content="#0b1f3a">
-    <title>@yield('title', 'Area Teknisi') | CV. Mandiri Jaya Gasindo Engineering</title>
+    <title>@yield('title', 'Area Teknisi') | {{ config('perusahaan.nama') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#f7f4ec] font-sans text-slate-900 antialiased">
@@ -14,7 +14,7 @@
         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
             <a href="{{ route('teknisi.work-order') }}" class="flex min-h-11 items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-300" aria-label="Buka daftar Work Order teknisi">
                 <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-400 text-xl font-black text-[#0b1f3a]">JY</span>
-                <span class="text-sm font-extrabold uppercase tracking-[0.16em] sm:text-base">cv. Mandiri Jaya Gasindo Engineering</span>
+                <span class="text-sm font-extrabold uppercase tracking-[0.16em] sm:text-base">{{ config('perusahaan.nama') }}</span>
             </a>
             <div class="flex items-center gap-4">
                 <div class="text-right">

@@ -30,7 +30,7 @@ class CustomerController extends Controller
                 });
             })
             ->orderBy('idcust')
-            ->paginate(15)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('admin.customer.index', ['customers' => $customers]);

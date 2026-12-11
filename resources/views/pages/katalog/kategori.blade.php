@@ -1,6 +1,6 @@
 @extends('layouts.layout', [
     'title' => $kategori->nama . ' - Katalog',
-    'description' => 'Lihat produk dan jasa aktif dalam kategori ' . $kategori->nama . ' dari CV. Mandiri Jaya Gasindo Engineering.',
+    'description' => 'Lihat produk dan jasa aktif dalam kategori ' . $kategori->nama . ' dari ' . config('perusahaan.nama') . '.',
 ])
 
 @section('content')

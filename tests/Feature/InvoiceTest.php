@@ -144,6 +144,72 @@ class InvoiceTest extends TestCase
         app(InvoiceService::class)->create($sources['po'], $this->invoicePayload($sources), $this->admin->idpetugas);
     }
 
+    public function test_withholding_tax_is_charged_on_service_lines_only(): void
+    {
+        $sources = $this->createSources();
+
+        $invoice = app(InvoiceService::class)->create($sources['po'], [
+            'date' => today()->toDateString(),
+            'items' => [
+                ['source_type' => 'surat_jalan', 'source_id' => $sources['surat_detail']->id, 'qty' => 2],
+                ['source_type' => 'work_order', 'source_id' => $sources['work_detail']->id, 'qty' => 1],
+            ],
+            'kena_ppn' => true,
+            'ppn_persen' => 11,
+            'kena_pph' => true,
+            'pph_persen' => 2,
+        ], $this->admin->idpetugas);
+
+        $this->assertSame(700000, (int) $invoice->subtotal);
+        $this->assertSame(77000, (int) $invoice->ppn);
+        $this->assertSame(9000, (int) $invoice->pph);
+        $this->assertSame(768000, (int) $invoice->total);
+        $this->assertTrue($invoice->kena_pph);
+    }
+
+    public function test_goods_only_invoice_never_carries_withholding_tax(): void
+    {
+        $sources = $this->createSources();
+
+        $invoice = app(InvoiceService::class)->create($sources['po'], [
+            ...$this->invoicePayload($sources),
+            'kena_pph' => true,
+            'pph_persen' => 2,
+        ], $this->admin->idpetugas);
+
+        $this->assertSame(0, (int) $invoice->pph);
+        $this->assertFalse($invoice->kena_pph);
+        $this->assertSame((int) $invoice->subtotal, (int) $invoice->total);
+    }
+
+    public function test_invoice_form_defaults_follow_the_configured_taxes(): void
+    {
+        config(['perusahaan.pajak.ppn_persen' => 11, 'perusahaan.pajak.pph_persen' => 2.5]);
+
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.invoice.create', $this->createSources()['po']))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/name="kena_ppn" value="1" checked/', $html);
+        $this->assertMatchesRegularExpression('/name="kena_pph" value="1" checked/', $html);
+        $this->assertStringContainsString('name="pph_persen" type="number" min="0" max="100" step="0.01" value="2.5"', $html);
+    }
+
+    public function test_withholding_tax_is_not_preselected_without_service_items(): void
+    {
+        $sources = $this->createSources();
+        $sources['work_order']->update(['status' => WorkOrder::STATUS_DIBATALKAN]);
+
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.invoice.create', $sources['po']))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/name="kena_ppn" value="1" checked/', $html);
+        $this->assertDoesNotMatchRegularExpression('/name="kena_pph" value="1" checked/', $html);
+    }
+
     /**
      * @return array{po: Po, surat_jalan: SuratJalan, surat_detail: DetailSuratJalan, work_order: WorkOrder, work_detail: DetailWorkOrder}
      */

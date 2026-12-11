@@ -7,72 +7,44 @@
 
             return [
                 'description' => $detail->nama_barang,
-                'detail' => collect([$detail->ukuran, $detail->tipe])->filter()->implode(' / '),
+                'detail' => $detail->ukuran,
                 'qty' => $detail->qty,
                 'unit' => $detail->unit,
-                'unit_price' => $hasPrice ? $format::money($detail->harga_satuan, false) : 'Harga sesuai penawaran',
-                'amount' => $hasPrice ? $format::money($detail->jumlah, false) : 'Harga sesuai penawaran',
+                'unit_price' => $hasPrice ? $format::money($detail->harga_satuan, false) : null,
+                'amount' => $hasPrice ? $format::money($detail->jumlah, false) : null,
             ];
         })->all();
-        $summary = [
-            ['label' => 'SUB TOTAL', 'value' => $format::money($quotation->subtotal)],
-            ['label' => 'DISCOUNT', 'value' => '-'.$format::money($quotation->diskon), 'hidden' => (float) $quotation->diskon <= 0],
-            ['label' => 'PPN', 'value' => $format::money($quotation->ppn), 'hidden' => (float) $quotation->ppn <= 0],
-            ['label' => 'TOTAL', 'value' => $format::money($quotation->total), 'total' => true],
-        ];
+        $totals = [['SUB TOTAL', $format::money($quotation->subtotal, false)]];
+        if ((float) $quotation->diskon > 0) {
+            $totals[] = ['Discount', $format::money($quotation->diskon, false)];
+        }
+        if ((float) $quotation->ppn > 0) {
+            $totals[] = ['PPN', $format::money($quotation->ppn, false)];
+        }
+        $totals[] = ['TOTAL', $format::money($quotation->total, false)];
     @endphp
 
-    <table class="identity">
-        <tr>
-            <td class="identity-left">
-                <div class="identity-label">Kepada Yth :</div>
-                <div class="identity-name">{{ $recipient['name'] }}</div>
-                <div>{{ $recipient['address'] }}</div>
-                <div><span class="identity-label">Attn :</span> {{ $recipient['attn'] }}</div>
-            </td>
-            <td class="identity-right">
-                <table class="meta">
-                    <tr><td class="meta-label">Tanggal</td><td>{{ $format::date($quotation->tanggal) }}</td></tr>
-                    <tr><td class="meta-label">Quo. No</td><td>{{ $quotation->nomor_quotation }}</td></tr>
-                    <tr><td class="meta-label">Berlaku</td><td>{{ $format::date($quotation->berlaku_sampai) }}</td></tr>
-                    <tr><td class="meta-label">Rev</td><td>Rev- 00</td></tr>
-                </table>
-            </td>
-        </tr>
-    </table>
+    @include('pdf.components.kepada', ['rincian' => [
+        'Date' => $format::date($quotation->tanggal),
+        'Quo. No' => $quotation->nomor_quotation,
+        'Berlaku' => $format::date($quotation->berlaku_sampai),
+        'Rev.' => 'Rev- 00',
+    ]])
 
-    <div class="title-bar">PENAWARAN HARGA</div>
+    <div class="judul">PENAWARAN HARGA</div>
 
-    @include('pdf.components.items-table', ['rows' => $rows, 'withPrices' => true])
+    @include('pdf.components.items-table', ['rows' => $rows, 'totals' => $totals])
 
-    @include('pdf.components.summary', ['lines' => $summary])
+    <div class="terbilang-kotak">TERBILANG {{ $format::terbilang($quotation->total) }}</div>
 
-    <div class="terbilang">TERBILANG {{ $format::terbilang($quotation->total) }}</div>
-
-    <div class="section-title">Syarat dan ketentuan :</div>
-    @if ($terms !== [])
-        <ol class="terms">
-            @foreach ($terms as $term)
-                <li>{{ $term }}</li>
-            @endforeach
-        </ol>
-    @else
-        <div class="muted">-</div>
-    @endif
+    @include('pdf.components.syarat-bayar', ['judul' => 'Syarat dan ketentuan', 'baris' => $terms, 'denganRekening' => true])
 
     @if ($quotation->catatan)
-        <div class="section-title">Catatan :</div>
-        <div class="notes">{{ $quotation->catatan }}</div>
-    @endif
-
-    @if ($company['bank']['name'] || $company['bank']['number'] || $company['bank']['holder'])
-        <div class="section-title">Rekening pembayaran :</div>
-        <div>
-            {{ $company['bank']['name'] ?: '-' }}
-            @if ($company['bank']['number']) No. {{ $company['bank']['number'] }} @endif
-            @if ($company['bank']['holder']) a.n. {{ $company['bank']['holder'] }} @endif
+        <div class="syarat">
+            <div class="syarat-judul">Catatan :</div>
+            <div class="notes">{{ $quotation->catatan }}</div>
         </div>
     @endif
 
-    @include('pdf.components.signature', ['twoColumn' => false])
+    @include('pdf.components.signature', ['tanggal' => $quotation->tanggal])
 @endsection

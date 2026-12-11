@@ -40,7 +40,7 @@ class WorkOrderController extends Controller
             ->when($technician !== '', fn (Builder $query) => $query->where('idpetugas', $technician))
             ->latest('tanggal_terbit')
             ->latest('created_at')
-            ->paginate(15)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('admin.work-order.index', [

@@ -63,6 +63,20 @@ class AdminPoTest extends TestCase
         $this->assertSame(Po::STATUS_DRAFT, $po->status);
     }
 
+    public function test_new_po_form_follows_the_quotation_discount_and_ppn(): void
+    {
+        $quotation = $this->quotationWithProducts([]);
+        $quotation->update(['subtotal' => 1000000, 'diskon' => 100000, 'ppn' => 45000, 'total' => 945000]);
+
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.po.create', ['quotation_id' => $quotation->id]))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('name="diskon" type="number" min="0" value="100000"', $html);
+        $this->assertStringContainsString('step="0.01" value="5"', $html);
+    }
+
     public function test_one_quotation_can_only_have_one_po_and_unapproved_quotation_is_rejected(): void
     {
         $quotation = $this->quotationWithProducts([

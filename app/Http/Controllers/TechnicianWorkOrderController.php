@@ -35,7 +35,7 @@ class TechnicianWorkOrderController extends Controller
             ->when(array_key_exists($status, WorkOrder::STATUSES), fn (Builder $query) => $query->where('status', $status))
             ->latest('tanggal_terbit')
             ->latest('created_at')
-            ->paginate(15)
+            ->paginate(self::PER_PAGE)
             ->withQueryString();
 
         return view('staff.work-order.index', [

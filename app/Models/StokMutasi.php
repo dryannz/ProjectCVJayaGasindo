@@ -53,9 +53,12 @@ class StokMutasi extends Model
         return $this->belongsTo(Petugas::class, 'idpetugas', 'idpetugas');
     }
 
+    /**
+     * Hanya bermakna bila referensi_tipe bernilai 'po'. Jangan batasi di sini: batasan
+     * pada relasi berjalan di tabel po, yang tidak punya kolom referensi_tipe.
+     */
     public function po(): BelongsTo
     {
-        return $this->belongsTo(Po::class, 'referensi_id', 'pono')
-            ->where('referensi_tipe', 'po');
+        return $this->belongsTo(Po::class, 'referensi_id', 'pono');
     }
 }

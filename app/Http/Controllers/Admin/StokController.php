@@ -16,39 +16,59 @@ use Illuminate\View\View;
 
 class StokController extends Controller
 {
+    private const FILTERS = ['semua', 'menipis', 'habis'];
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->input('q', ''));
-        $selectedProduct = (string) $request->input('produk', '');
-        $lowOnly = $request->boolean('menipis');
-        $threshold = (int) config('inventory.low_stock_threshold', 5);
+        $filter = (string) $request->input('stok', 'semua');
+        $filter = in_array($filter, self::FILTERS, true) ? $filter : 'semua';
+        $threshold = $this->threshold();
 
-        $products = BarangJasa::query()
-            ->where('tipe', 'fisik')
+        $products = $this->physicalProducts($filter, $threshold)
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('idbarangjasa', 'like', "%{$search}%")
                         ->orWhere('nama_barang', 'like', "%{$search}%");
                 });
             })
-            ->when($lowOnly, fn (Builder $query) => $query->where('stok', '<=', $threshold))
             ->orderBy('nama_barang')
-            ->get();
-
-        $mutations = StokMutasi::query()
-            ->with(['barangJasa', 'petugas', 'po'])
-            ->when($selectedProduct !== '', fn (Builder $query) => $query->where('idbarangjasa', $selectedProduct))
-            ->latest('created_at')
-            ->paginate(20)
-            ->withQueryString();
+            ->paginate(self::PER_PAGE)
+            ->withQueryString()
+            ->fragment('daftar-stok');
 
         return view('admin.stok.index', [
             'products' => $products,
-            'mutations' => $mutations,
-            'selectedProduct' => $selectedProduct,
+            'search' => $search,
+            'filter' => $filter,
             'threshold' => $threshold,
-            'totalPhysicalProducts' => BarangJasa::query()->where('tipe', 'fisik')->count(),
-            'lowStockCount' => BarangJasa::query()->where('tipe', 'fisik')->where('stok', '<=', $threshold)->count(),
+            'counts' => collect(self::FILTERS)
+                ->mapWithKeys(fn (string $name): array => [$name => $this->physicalProducts($name, $threshold)->count()])
+                ->all(),
+            'mutations' => StokMutasi::query()
+                ->with(['barangJasa', 'petugas', 'po'])
+                ->latest('created_at')
+                ->latest('id')
+                ->paginate(self::PER_PAGE, ['*'], 'halaman_riwayat')
+                ->withQueryString()
+                ->fragment('riwayat'),
+            'restoredProduct' => $this->restoredProduct($request),
+        ]);
+    }
+
+    public function show(Request $request, BarangJasa $barangJasa): View
+    {
+        abort_unless($barangJasa->tipe === 'fisik', 404);
+
+        return view('admin.stok.show', [
+            'product' => $barangJasa->load('kategori'),
+            'threshold' => $this->threshold(),
+            'mutations' => $barangJasa->stokMutasi()
+                ->with(['petugas', 'po'])
+                ->latest('created_at')
+                ->latest('id')
+                ->paginate(self::PER_PAGE),
+            'restoredProduct' => $this->restoredProduct($request),
         ]);
     }
 
@@ -59,7 +79,7 @@ class StokController extends Controller
         $data = $request->validated();
 
         if ($data['action'] === 'masuk') {
-            $stockService->masuk(
+            $mutation = $stockService->masuk(
                 $data['idbarangjasa'],
                 (int) $data['qty'],
                 'manual',
@@ -68,7 +88,7 @@ class StokController extends Controller
                 $petugas->idpetugas,
             );
         } else {
-            $stockService->koreksi(
+            $mutation = $stockService->koreksi(
                 $data['idbarangjasa'],
                 (int) $data['stok_baru'],
                 $data['keterangan'],
@@ -76,7 +96,41 @@ class StokController extends Controller
             );
         }
 
-        return to_route('admin.stok.index', ['produk' => $data['idbarangjasa']])
-            ->with('success', 'Perubahan stok berhasil dicatat.');
+        $message = $mutation === null
+            ? 'Stok tidak berubah, tidak ada yang dicatat.'
+            : "Tercatat: stok {$mutation->barangJasa->nama_barang} sekarang {$mutation->stok_sesudah}.";
+
+        return back(fallback: route('admin.stok.index'))->with('success', $message);
+    }
+
+    /**
+     * Menipis dan habis hanya menghitung produk aktif, sama dengan Dashboard.
+     *
+     * @return Builder<BarangJasa>
+     */
+    private function physicalProducts(string $filter, int $threshold): Builder
+    {
+        $query = BarangJasa::query()->where('tipe', 'fisik');
+
+        return match ($filter) {
+            'menipis' => $query->aktif()->stokMenipis($threshold),
+            'habis' => $query->aktif()->stokHabis(),
+            default => $query,
+        };
+    }
+
+    /**
+     * Produk dari kiriman yang gagal validasi, supaya popupnya bisa dibuka lagi.
+     */
+    private function restoredProduct(Request $request): ?BarangJasa
+    {
+        $id = $request->old('idbarangjasa');
+
+        return is_string($id) ? BarangJasa::query()->where('tipe', 'fisik')->find($id) : null;
+    }
+
+    private function threshold(): int
+    {
+        return (int) config('inventory.low_stock_threshold', 5);
     }
 }
