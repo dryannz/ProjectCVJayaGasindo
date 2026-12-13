@@ -6,7 +6,7 @@
     <div class="space-y-6">
         <div>
             <a href="{{ route('teknisi.work-order') }}" class="inline-flex min-h-11 items-center font-bold text-red-700 underline decoration-red-300 decoration-2 underline-offset-4 hover:text-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Kembali ke daftar Work Order</a>
-            <p class="mt-5 text-sm font-bold uppercase tracking-[0.15em] text-red-600">Pekerjaan saya</p>
+            <p class="mt-5 text-sm font-bold uppercase tracking-[0.15em] text-red-700">Pekerjaan saya</p>
             <div class="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div><h1 class="break-words font-mono text-2xl font-black text-[#0b1f3a] sm:text-4xl">{{ $workOrder->nomor_wo }}</h1><p class="mt-2 text-sm text-slate-600">PO {{ $workOrder->pono }} · {{ $workOrder->customer?->nama_pt ?? '-' }}</p></div><span class="inline-flex w-fit rounded-full px-4 py-2 text-sm font-black {{ $workOrder->status_class }}">{{ $workOrder->label_status }}</span></div>
         </div>
 

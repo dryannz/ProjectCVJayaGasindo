@@ -3,7 +3,7 @@
 @endphp
 
 @if ($akun->terlindungi())
-    <p class="flex min-h-11 items-center text-sm text-slate-600">Tidak dapat diubah dari sini.</p>
+    <p class="flex min-h-11 items-center text-sm text-slate-600">Pimpinan mengurus akunnya di Profil Saya.</p>
 @else
     <a href="{{ route('admin.petugas.edit', $akun) }}" class="{{ $tombol }} border-slate-300 text-[#0b1f3a] hover:border-[#0b1f3a] focus-visible:outline-[#0b1f3a]">Edit<span class="sr-only"> akun {{ $akun->namapetugas }}</span></a>
 

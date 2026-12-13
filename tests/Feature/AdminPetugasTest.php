@@ -293,7 +293,7 @@ class AdminPetugasTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.petugas.index'))
             ->assertOk()
             ->assertSee('Ibu Pimpinan')
-            ->assertSee('Tidak dapat diubah dari sini.')
+            ->assertSee('Pimpinan mengurus akunnya di Profil Saya.')
             ->assertDontSee(route('admin.petugas.edit', $pimpinan), false)
             ->assertDontSee(route('admin.petugas.status', $pimpinan), false);
 

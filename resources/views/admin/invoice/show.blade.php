@@ -80,7 +80,7 @@
         @endif
 
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="invoice-items-title">
-            <div class="border-b border-slate-200 p-5 sm:p-7"><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Snapshot invoice</p><h2 id="invoice-items-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Rincian item</h2></div>
+            <div class="border-b border-slate-200 p-5 sm:p-7"><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Snapshot invoice</p><h2 id="invoice-items-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Rincian item</h2></div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[760px] text-left text-sm">
                     <caption class="sr-only">Rincian item invoice</caption>
@@ -104,12 +104,12 @@
 
         <section class="grid gap-6 lg:grid-cols-2">
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Data penagihan</p>
+                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Data penagihan</p>
                 <h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Informasi customer</h2>
                 <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2"><div><dt class="text-slate-500">Customer</dt><dd class="mt-1 font-bold text-slate-900">{{ $invoice->po?->customer?->nama_pt ?? '-' }}</dd></div><div><dt class="text-slate-500">Attn</dt><dd class="mt-1 font-bold text-slate-900">{{ $invoice->attn ?: '-' }}</dd></div><div><dt class="text-slate-500">Proyek</dt><dd class="mt-1 font-bold text-slate-900">{{ $invoice->project ?: '-' }}</dd></div><div><dt class="text-slate-500">Lokasi</dt><dd class="mt-1 font-bold text-slate-900">{{ $invoice->location ?: '-' }}</dd></div><div><dt class="text-slate-500">Tanggal BAST</dt><dd class="mt-1 font-bold text-slate-900">{{ $invoice->tgl_bast?->translatedFormat('d F Y') ?? '-' }}</dd></div><div><dt class="text-slate-500">Dibuat oleh</dt><dd class="mt-1 font-bold text-slate-900">{{ $invoice->petugas?->namapetugas ?? $invoice->idpetugas }}</dd></div></dl>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-                <div class="flex flex-wrap items-start justify-between gap-4"><div><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Catatan penerimaan</p><h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Catatan pembayaran</h2></div>@if (! $invoice->isCancelled())<span class="text-xs font-semibold text-slate-500">{{ $invoice->isPaid() ? 'Dibayar pada '.($invoice->tgl_lunas?->translatedFormat('d F Y')) : 'Belum lunas' }}</span>@endif</div>
+                <div class="flex flex-wrap items-start justify-between gap-4"><div><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Catatan penerimaan</p><h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Catatan pembayaran</h2></div>@if (! $invoice->isCancelled())<span class="text-xs font-semibold text-slate-500">{{ $invoice->isPaid() ? 'Dibayar pada '.($invoice->tgl_lunas?->translatedFormat('d F Y')) : 'Belum lunas' }}</span>@endif</div>
                 @if (! $invoice->isCancelled())
                     <form method="POST" action="{{ route('admin.invoice.payment-note', $invoice) }}" class="mt-5 space-y-3">
                         @csrf

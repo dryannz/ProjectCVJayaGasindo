@@ -20,7 +20,7 @@
             @csrf
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="surat-jalan-information-title">
                 <div class="border-b border-slate-200 pb-5">
-                    <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Identitas dokumen</p>
+                    <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Identitas dokumen</p>
                     <h2 id="surat-jalan-information-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Data Surat Jalan</h2>
                 </div>
                 <div class="mt-6 grid gap-5 md:grid-cols-2">
@@ -55,7 +55,7 @@
 
             <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="surat-jalan-items-title">
                 <div class="border-b border-slate-200 p-5 sm:p-7">
-                    <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Alokasi PO</p>
+                    <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Alokasi PO</p>
                     <h2 id="surat-jalan-items-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Pilih item yang dikirim</h2>
                     <p class="mt-2 text-sm leading-6 text-slate-600">Qty maksimal mengikuti sisa PO. Item jasa tetap dapat dicantumkan, tetapi tidak mengubah stok.</p>
                 </div>

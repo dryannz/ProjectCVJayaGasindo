@@ -5,7 +5,7 @@
 @section('content')
     <div class="space-y-7">
         <div>
-            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Area kerja teknisi</p>
+            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Area kerja teknisi</p>
             <h1 class="mt-2 text-3xl font-black text-[#0b1f3a] sm:text-4xl">Work Order Teknisi</h1>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Daftar ini hanya berisi pekerjaan yang ditugaskan kepada {{ $petugas->namapetugas }}.</p>
         </div>

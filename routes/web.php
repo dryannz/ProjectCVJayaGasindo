@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\QuotationController;
 use App\Http\Controllers\Admin\StokController;
 use App\Http\Controllers\Admin\SuratJalanController;
 use App\Http\Controllers\Admin\WorkOrderController;
+use App\Http\Controllers\AkunController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PageController;
@@ -49,6 +50,12 @@ Route::controller(LoginController::class)->group(function (): void {
     Route::get('/login', 'create')->name('login');
     Route::post('/login', 'login')->middleware('throttle:20,1,login')->name('login.attempt');
     Route::post('/logout', 'logout')->middleware('auth')->name('logout');
+});
+
+Route::controller(AkunController::class)->middleware(['auth', 'role:admin_sales,teknisi,pimpinan'])->prefix('akun')->name('akun.')->group(function (): void {
+    Route::get('/', 'show')->name('show');
+    Route::put('/', 'update')->name('update');
+    Route::put('/password', 'updatePassword')->middleware('throttle:5,1,password')->name('password');
 });
 
 Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')->group(function (): void {

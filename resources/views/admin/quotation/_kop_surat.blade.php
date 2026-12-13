@@ -16,9 +16,9 @@
             </div>
         </div>
         <div class="text-right">
-            <p class="text-xs font-bold uppercase tracking-[0.15em] text-red-600">Nomor</p>
+            <p class="text-xs font-bold uppercase tracking-[0.15em] text-red-700">Nomor</p>
             <p class="font-mono text-sm font-bold text-[#0b1f3a]">{{ $quotation->nomor_quotation }}</p>
-            <p class="mt-2 text-xs font-bold uppercase tracking-[0.15em] text-red-600">Tanggal</p>
+            <p class="mt-2 text-xs font-bold uppercase tracking-[0.15em] text-red-700">Tanggal</p>
             <p class="text-sm font-semibold text-slate-800">{{ $quotation->tanggal->translatedFormat('d M Y') }}</p>
         </div>
     </div>

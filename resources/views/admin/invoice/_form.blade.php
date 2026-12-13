@@ -18,7 +18,7 @@
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="invoice-document-title">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">{{ $isEdit ? 'Perbarui invoice' : 'Invoice baru' }}</p>
+                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">{{ $isEdit ? 'Perbarui invoice' : 'Invoice baru' }}</p>
                 <h2 id="invoice-document-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Data dokumen</h2>
                 <p class="mt-2 text-sm leading-6 text-slate-600">Nomor invoice dibuat otomatis saat dokumen berhasil disimpan.</p>
             </div>
@@ -62,7 +62,7 @@
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="invoice-items-title">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Sumber tagihan</p>
+                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Sumber tagihan</p>
                 <h2 id="invoice-items-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Item yang ditagihkan</h2>
                 <p class="mt-2 text-sm leading-6 text-slate-600">Masukkan jumlah tagihan. Harga mengikuti snapshot harga pada PO.</p>
             </div>
@@ -105,7 +105,7 @@
 
     <section class="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Aturan pembayaran</p>
+            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Aturan pembayaran</p>
             <h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Pajak dan termin</h2>
             <div class="mt-6 grid gap-4 sm:grid-cols-2">
                 <div>

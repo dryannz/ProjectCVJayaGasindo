@@ -20,6 +20,7 @@
             ['label' => 'Stok', 'route' => 'admin.stok.index', 'match' => 'admin.stok.*'],
         ],
         'Pengaturan' => [
+            ['label' => 'Profil Saya', 'route' => 'akun.show', 'match' => 'akun.*'],
             ['label' => 'Akun Petugas', 'route' => 'admin.petugas.index', 'match' => 'admin.petugas.*'],
         ],
     ];
@@ -101,10 +102,12 @@
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <div class="hidden text-right sm:block">
-                            <p class="text-sm font-bold text-[#0b1f3a]">{{ $petugas->namapetugas }}</p>
-                            <p class="text-xs text-slate-500">{{ \App\Models\Petugas::ROLES[$petugas->role] ?? $petugas->role }}</p>
-                        </div>
+                        {{-- Di layar kecil, halaman profil dibuka lewat menu "Profil Saya". --}}
+                        <a href="{{ route('akun.show') }}" @if (request()->routeIs('akun.*')) aria-current="page" @endif class="hidden min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-1 text-right shadow-sm transition hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] active:bg-slate-50 sm:block">
+                            <span class="sr-only">Profil saya:</span>
+                            <span class="block text-sm font-bold text-[#0b1f3a]">{{ $petugas->namapetugas }}</span>
+                            <span class="block text-xs text-slate-500">{{ \App\Models\Petugas::ROLES[$petugas->role] ?? $petugas->role }}</span>
+                        </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-[#0b1f3a] shadow-sm transition hover:border-red-500 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] active:bg-slate-50">Keluar</button>

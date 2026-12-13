@@ -61,7 +61,7 @@
         @endif
 
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="surat-jalan-items-title">
-            <div class="border-b border-slate-200 p-5 sm:p-7"><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Isi dokumen</p><h2 id="surat-jalan-items-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Rincian item</h2></div>
+            <div class="border-b border-slate-200 p-5 sm:p-7"><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Isi dokumen</p><h2 id="surat-jalan-items-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Rincian item</h2></div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[680px] text-left text-sm">
                     <caption class="sr-only">Rincian item Surat Jalan</caption>

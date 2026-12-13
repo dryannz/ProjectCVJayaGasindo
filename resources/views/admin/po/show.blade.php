@@ -27,7 +27,11 @@
 
         @if ($po->isEditable())
             <section class="flex flex-wrap gap-3 rounded-2xl border border-yellow-200 bg-yellow-50 p-5" aria-label="Aksi PO draft">
-                <a href="{{ route('admin.po.edit', $po) }}" class="inline-flex min-h-11 items-center rounded-lg bg-[#0b1f3a] px-5 text-sm font-bold text-white transition hover:bg-[#14345d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Edit PO draft</a>
+                @if ($po->quotation)
+                    <a href="{{ route('admin.po.edit', $po) }}" class="inline-flex min-h-11 items-center rounded-lg bg-[#0b1f3a] px-5 text-sm font-bold text-white transition hover:bg-[#14345d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Edit PO draft</a>
+                @else
+                    <p class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-600">Isi PO ini tidak dapat diubah karena tidak memiliki Quotation asal.</p>
+                @endif
                 <form method="POST" action="{{ route('admin.po.status', $po) }}" onsubmit="return window.confirm('Proses PO ini? Stok belum berubah. Stok fisik berkurang saat Surat Jalan pengiriman diterbitkan.')">
                     @csrf
                     @method('PATCH')
@@ -66,7 +70,7 @@
         <section class="rounded-2xl border border-yellow-200 bg-yellow-50 p-5 shadow-sm sm:p-7" aria-labelledby="po-invoice-title">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Penagihan</p>
+                    <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Penagihan</p>
                     <h2 id="po-invoice-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Invoice PO ini</h2>
                 </div>
                 @if (in_array($po->status, [\App\Models\Po::STATUS_DIPROSES, \App\Models\Po::STATUS_SELESAI], true))
@@ -95,7 +99,7 @@
         </section>
 
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="po-items-title">
-            <div class="border-b border-slate-200 p-5 sm:p-7"><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Isi pesanan</p><h2 id="po-items-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Rincian item</h2></div>
+            <div class="border-b border-slate-200 p-5 sm:p-7"><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Isi pesanan</p><h2 id="po-items-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Rincian item</h2></div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[640px] text-left text-sm">
                     <caption class="sr-only">Rincian item Purchase Order</caption>
@@ -114,7 +118,7 @@
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="po-surat-jalan-title">
             <div class="flex flex-wrap items-start justify-between gap-4">
-                <div><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Dokumen pengiriman</p><h2 id="po-surat-jalan-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Surat Jalan</h2></div>
+                <div><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Dokumen pengiriman</p><h2 id="po-surat-jalan-title" class="mt-2 text-xl font-black text-[#0b1f3a]">Surat Jalan</h2></div>
                 @if ($po->canCreateSuratJalan())
                     <a href="{{ route('admin.surat-jalan.create', $po) }}" class="inline-flex min-h-11 items-center rounded-lg bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Buat Surat Jalan</a>
                 @endif
@@ -132,8 +136,8 @@
         </section>
 
         <section class="grid gap-6 lg:grid-cols-2">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Riwayat status</p><h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Jejak dokumen</h2><ol class="mt-5 space-y-4 border-l-2 border-yellow-300 pl-5"><li><p class="font-bold text-slate-800">Draft dibuat</p><p class="mt-1 text-xs text-slate-500">{{ $po->created_at?->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</p></li><li><p class="font-bold text-slate-800">Status terakhir: {{ $po->label_status }}</p><p class="mt-1 text-xs text-slate-500">Diperbarui {{ $po->updated_at?->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</p></li></ol></div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"><div class="flex flex-wrap items-start justify-between gap-4"><div><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Pelaksanaan jasa</p><h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Work Order</h2></div>@if ($po->canCreateWorkOrder())<a href="{{ route('admin.work-order.create', $po) }}" class="inline-flex min-h-11 items-center rounded-lg bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Buat Work Order</a>@endif</div>@if ($po->workOrders->isEmpty())<p class="mt-5 text-sm leading-6 text-slate-600">Belum ada Work Order untuk PO ini. Tombol akan tersedia saat PO berstatus Diproses atau Selesai.</p>@else<div class="mt-5 space-y-3">@foreach ($po->workOrders as $workOrder)<a href="{{ route('admin.work-order.show', $workOrder) }}" class="block rounded-xl border border-slate-200 p-4 hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]"><div class="flex flex-wrap items-center justify-between gap-3"><span class="font-mono text-sm font-bold text-[#0b1f3a]">{{ $workOrder->nomor_wo }}</span><span class="inline-flex rounded-full px-3 py-1 text-xs font-bold {{ $workOrder->status_class }}">{{ $workOrder->label_status }}</span></div><p class="mt-2 text-sm text-slate-600">{{ $workOrder->petugas?->namapetugas ? 'Teknisi: '.$workOrder->petugas->namapetugas : 'Belum ditugaskan' }}</p></a>@endforeach</div>@endif</div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Riwayat status</p><h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Jejak dokumen</h2><ol class="mt-5 space-y-4 border-l-2 border-yellow-300 pl-5"><li><p class="font-bold text-slate-800">Draft dibuat</p><p class="mt-1 text-xs text-slate-500">{{ $po->created_at?->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</p></li><li><p class="font-bold text-slate-800">Status terakhir: {{ $po->label_status }}</p><p class="mt-1 text-xs text-slate-500">Diperbarui {{ $po->updated_at?->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</p></li></ol></div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"><div class="flex flex-wrap items-start justify-between gap-4"><div><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Pelaksanaan jasa</p><h2 class="mt-2 text-xl font-black text-[#0b1f3a]">Work Order</h2></div>@if ($po->canCreateWorkOrder())<a href="{{ route('admin.work-order.create', $po) }}" class="inline-flex min-h-11 items-center rounded-lg bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Buat Work Order</a>@endif</div>@if ($po->workOrders->isEmpty())<p class="mt-5 text-sm leading-6 text-slate-600">Belum ada Work Order untuk PO ini. Tombol akan tersedia saat PO berstatus Diproses atau Selesai.</p>@else<div class="mt-5 space-y-3">@foreach ($po->workOrders as $workOrder)<a href="{{ route('admin.work-order.show', $workOrder) }}" class="block rounded-xl border border-slate-200 p-4 hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]"><div class="flex flex-wrap items-center justify-between gap-3"><span class="font-mono text-sm font-bold text-[#0b1f3a]">{{ $workOrder->nomor_wo }}</span><span class="inline-flex rounded-full px-3 py-1 text-xs font-bold {{ $workOrder->status_class }}">{{ $workOrder->label_status }}</span></div><p class="mt-2 text-sm text-slate-600">{{ $workOrder->petugas?->namapetugas ? 'Teknisi: '.$workOrder->petugas->namapetugas : 'Belum ditugaskan' }}</p></a>@endforeach</div>@endif</div>
         </section>
 
         @if ($po->catatan)

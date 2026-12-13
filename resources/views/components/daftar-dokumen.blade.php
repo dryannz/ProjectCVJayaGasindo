@@ -49,7 +49,7 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">{{ $kategori }}</p>
+            <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">{{ $kategori }}</p>
             <h1 class="mt-2 text-3xl font-black text-[#0b1f3a] sm:text-4xl">{{ $judul }}</h1>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{{ $deskripsi }}</p>
         </div>

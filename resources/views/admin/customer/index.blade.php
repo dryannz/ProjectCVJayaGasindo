@@ -6,7 +6,7 @@
     <div class="space-y-7">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Penjualan</p>
+                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Penjualan</p>
                 <h1 class="mt-2 text-3xl font-black text-[#0b1f3a] sm:text-4xl">Customer</h1>
                 <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Daftar perusahaan yang pernah atau akan menerima penawaran dari kami.</p>
             </div>

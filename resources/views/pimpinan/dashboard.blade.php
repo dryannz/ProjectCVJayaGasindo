@@ -59,7 +59,7 @@
     <div class="space-y-8">
         <section aria-labelledby="dashboard-title" class="space-y-4">
             <div>
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Laporan penjualan dan stok</p>
+                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Laporan penjualan dan stok</p>
                 <h1 id="dashboard-title" class="mt-2 text-3xl font-black text-[#0b1f3a] sm:text-4xl">Dashboard Pimpinan</h1>
                 <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Selamat datang, {{ $petugas->namapetugas }}. Tiap bagian menyebutkan periode atau tanggal yang dipakai.</p>
             </div>

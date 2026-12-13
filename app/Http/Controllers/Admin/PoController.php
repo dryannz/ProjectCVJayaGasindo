@@ -96,10 +96,15 @@ class PoController extends Controller
         ]);
     }
 
-    public function edit(Po $po): View
+    public function edit(Po $po): View|RedirectResponse
     {
         abort_unless($po->isEditable(), 404);
         $po->load(['customer', 'quotation.details']);
+
+        // Form edit dibangun dari Quotation asal, dan PoService juga menolak menyimpan tanpanya.
+        if ($po->quotation === null) {
+            return to_route('admin.po.show', $po);
+        }
 
         return view('admin.po.edit', [
             'po' => $po,

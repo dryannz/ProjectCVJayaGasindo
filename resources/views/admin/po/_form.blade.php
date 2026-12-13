@@ -18,7 +18,7 @@
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div class="flex flex-col gap-2 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Data utama</p>
+                <p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Data utama</p>
                 <h2 class="mt-2 text-2xl font-black text-[#0b1f3a]">PO dari {{ $quotation->nomor_quotation }}</h2>
             </div>
             <p class="text-sm text-slate-600">Customer: <span class="font-bold text-[#0b1f3a]">{{ $quotation->customer?->nama_pt }}</span></p>
@@ -33,7 +33,7 @@
     </section>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <div class="flex items-end justify-between gap-3 border-b border-slate-200 pb-5"><div><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-600">Snapshot quotation</p><h2 class="mt-2 text-2xl font-black text-[#0b1f3a]">Item PO</h2></div><p class="text-right text-xs leading-5 text-slate-500">Qty dan harga dapat disesuaikan saat masih draft.<br>Total akhir dihitung server.</p></div>
+        <div class="flex items-end justify-between gap-3 border-b border-slate-200 pb-5"><div><p class="text-sm font-bold uppercase tracking-[0.15em] text-red-700">Snapshot quotation</p><h2 class="mt-2 text-2xl font-black text-[#0b1f3a]">Item PO</h2></div><p class="text-right text-xs leading-5 text-slate-500">Qty dan harga dapat disesuaikan saat masih draft.<br>Total akhir dihitung server.</p></div>
         <div class="mt-5 space-y-4">
             @foreach ($sourceItems as $index => $item)
                 <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">

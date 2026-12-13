@@ -300,6 +300,33 @@ class AdminPoTest extends TestCase
         $this->assertSame(1, StokMutasi::query()->count());
     }
 
+    public function test_draft_po_with_a_quotation_can_be_edited(): void
+    {
+        $quotation = $this->quotationWithProducts([['product' => BarangJasa::factory()->create(), 'qty' => 1, 'price' => 1000]]);
+        $po = Po::factory()->create(['quotation_id' => $quotation->id, 'idcust' => $quotation->idcust]);
+
+        $this->actingAs($this->admin)->get(route('admin.po.show', $po))
+            ->assertOk()
+            ->assertSee(route('admin.po.edit', $po), false);
+
+        $this->get(route('admin.po.edit', $po))
+            ->assertOk()
+            ->assertSee('PO dari '.$quotation->nomor_quotation);
+    }
+
+    public function test_draft_po_without_a_quotation_cannot_be_edited(): void
+    {
+        $po = Po::factory()->create(['quotation_id' => null]);
+
+        $this->actingAs($this->admin)->get(route('admin.po.show', $po))
+            ->assertOk()
+            ->assertSee('Isi PO ini tidak dapat diubah karena tidak memiliki Quotation asal.')
+            ->assertSee('Proses PO')
+            ->assertDontSee(route('admin.po.edit', $po), false);
+
+        $this->get(route('admin.po.edit', $po))->assertRedirect(route('admin.po.show', $po));
+    }
+
     /** @param array<int, array{product: BarangJasa, qty: int, price: int}> $items */
     private function quotationWithProducts(array $items, string $status = Quotation::STATUS_DISETUJUI): Quotation
     {
