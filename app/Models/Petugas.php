@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 class Petugas extends Authenticatable
@@ -18,6 +19,8 @@ class Petugas extends Authenticatable
         'teknisi' => 'Teknisi',
         'pimpinan' => 'Pimpinan',
     ];
+
+    public const ROLE_PIMPINAN = 'pimpinan';
 
     /** Relasi yang mencatat petugas sebagai pembuat atau penanggung jawab data. */
     public const RELASI_RIWAYAT = ['po', 'quotations', 'stokMutasi', 'workOrders', 'suratJalans', 'invoices', 'leadsDitangani'];
@@ -51,6 +54,22 @@ class Petugas extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Peran yang boleh dibuat dan diubah oleh Admin / Sales lewat aplikasi.
+     *
+     * @return array<string, string>
+     */
+    public static function rolesDikelolaAdmin(): array
+    {
+        return Arr::except(self::ROLES, self::ROLE_PIMPINAN);
+    }
+
+    /** Akun pimpinan mengawasi Admin / Sales, sehingga tidak boleh diubah olehnya. */
+    public function terlindungi(): bool
+    {
+        return $this->role === self::ROLE_PIMPINAN;
     }
 
     public function po(): HasMany

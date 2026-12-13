@@ -30,10 +30,14 @@ class Lead extends Model
         self::STATUS_BATAL => 'Batal',
     ];
 
+    /** Pesan dari form halaman Kontak: tidak membawa item. */
+    public const JENIS_KONTAK = 'kontak';
+
     public const JENIS = [
         'produk' => 'Produk',
         'jasa' => 'Jasa',
         'campuran' => 'Produk & jasa',
+        self::JENIS_KONTAK => 'Pesan kontak',
     ];
 
     protected $table = 'leads';

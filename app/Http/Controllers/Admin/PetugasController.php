@@ -64,6 +64,8 @@ class PetugasController extends Controller
 
     public function edit(Petugas $petugas): View
     {
+        abort_if($petugas->terlindungi(), 403);
+
         return view('admin.petugas.edit', ['akun' => $petugas]);
     }
 
@@ -87,6 +89,8 @@ class PetugasController extends Controller
 
     public function toggleStatus(Request $request, Petugas $petugas): RedirectResponse
     {
+        abort_if($petugas->terlindungi(), 403);
+
         if ($petugas->is($request->user())) {
             return back()->withErrors(['akun' => 'Anda tidak dapat menonaktifkan akun sendiri.']);
         }
@@ -114,6 +118,8 @@ class PetugasController extends Controller
 
     public function destroy(Request $request, Petugas $petugas): RedirectResponse
     {
+        abort_if($petugas->terlindungi(), 403);
+
         if ($petugas->is($request->user())) {
             return back()->withErrors(['akun' => 'Anda tidak dapat menghapus akun sendiri.']);
         }

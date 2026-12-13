@@ -253,11 +253,59 @@ class AdminPetugasTest extends TestCase
 
     public function test_seeder_fills_an_empty_database(): void
     {
+        config(['seeder.password' => ['admin_sales' => 'AdminUji2026', 'teknisi' => 'TeknisiUji2026', 'pimpinan' => 'PimpinanUji2026']]);
         $this->admin->delete();
 
         $this->seed(PetugasSeeder::class);
 
         $this->assertDatabaseCount('petugas', 3);
+    }
+
+    public function test_admin_cannot_create_a_leader_account(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.petugas.create'))
+            ->assertOk()
+            ->assertDontSee('value="pimpinan"', false);
+
+        $this->post(route('admin.petugas.store'), $this->isian(['role' => 'pimpinan']))
+            ->assertSessionHasErrors('role');
+
+        $this->assertDatabaseMissing('petugas', ['role' => 'pimpinan']);
+    }
+
+    public function test_admin_cannot_turn_another_account_into_a_leader(): void
+    {
+        $akun = Petugas::factory()->teknisi()->create();
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.petugas.update', $akun), $this->isian(['role' => 'pimpinan']))
+            ->assertSessionHasErrors('role');
+
+        $this->assertSame('teknisi', $akun->refresh()->role);
+    }
+
+    public function test_admin_cannot_change_disable_or_delete_a_leader_account(): void
+    {
+        $pimpinan = Petugas::factory()->create(['role' => 'pimpinan', 'namapetugas' => 'Ibu Pimpinan', 'email' => 'pimpinan@perusahaan.co.id']);
+        $lama = $pimpinan->password;
+
+        $this->actingAs($this->admin)->get(route('admin.petugas.index'))
+            ->assertOk()
+            ->assertSee('Ibu Pimpinan')
+            ->assertSee('Tidak dapat diubah dari sini.')
+            ->assertDontSee(route('admin.petugas.edit', $pimpinan), false)
+            ->assertDontSee(route('admin.petugas.status', $pimpinan), false);
+
+        $this->get(route('admin.petugas.edit', $pimpinan))->assertForbidden();
+        $this->put(route('admin.petugas.update', $pimpinan), $this->isian())->assertForbidden();
+        $this->patch(route('admin.petugas.status', $pimpinan))->assertForbidden();
+        $this->delete(route('admin.petugas.destroy', $pimpinan))->assertForbidden();
+
+        $pimpinan->refresh();
+        $this->assertSame('pimpinan@perusahaan.co.id', $pimpinan->email);
+        $this->assertSame($lama, $pimpinan->password);
+        $this->assertTrue($pimpinan->is_active);
     }
 
     /**

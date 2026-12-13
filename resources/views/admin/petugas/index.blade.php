@@ -20,7 +20,7 @@
         @if ($jumlahAkunContoh > 0)
             <div class="rounded-xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm leading-6 text-yellow-900">
                 <p class="font-bold">{{ $jumlahAkunContoh }} akun uji coba masih aktif.</p>
-                <p>Password bawaannya tertulis di kode program. Sebelum dipakai sungguhan, edit akun tersebut dengan data asli atau nonaktifkan.</p>
+                <p>Sebelum dipakai sungguhan, edit akun tersebut dengan data asli atau nonaktifkan. Akun pimpinan tidak dapat diubah dari halaman ini.</p>
             </div>
         @endif
 

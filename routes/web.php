@@ -26,7 +26,7 @@ Route::controller(PageController::class)->group(function (): void {
     Route::get('/layanan', 'services')->name('services');
     Route::get('/galeri', 'gallery')->name('gallery');
     Route::get('/kontak', 'contact')->name('contact');
-    Route::post('/kontak', 'submitContact')->name('contact.submit');
+    Route::post('/kontak', 'submitContact')->middleware('throttle:5,1,kontak')->name('contact.submit');
 });
 
 Route::controller(KatalogController::class)->group(function (): void {
@@ -47,7 +47,7 @@ Route::controller(RfqController::class)->prefix('rfq')->name('rfq.')->group(func
 
 Route::controller(LoginController::class)->group(function (): void {
     Route::get('/login', 'create')->name('login');
-    Route::post('/login', 'login')->name('login.attempt');
+    Route::post('/login', 'login')->middleware('throttle:20,1,login')->name('login.attempt');
     Route::post('/logout', 'logout')->middleware('auth')->name('logout');
 });
 

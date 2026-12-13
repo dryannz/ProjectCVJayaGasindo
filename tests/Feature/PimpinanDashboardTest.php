@@ -303,7 +303,7 @@ class PimpinanDashboardTest extends TestCase
 
         $perJenis = app(PimpinanDashboard::class)->build($periode)['lead_per_jenis'];
 
-        $this->assertSame(['produk' => 1, 'jasa' => 2, 'campuran' => 0], $perJenis);
+        $this->assertSame(['produk' => 1, 'jasa' => 2, 'campuran' => 0, 'kontak' => 0], $perJenis);
     }
 
     public function test_dashboard_page_shows_request_types_without_project_document_labels(): void

@@ -19,7 +19,7 @@
             'keteranganCustomer' => ($lead->perusahaan ?: 'Perorangan').' · '.$lead->telepon,
             'tanggal' => $lead->created_at->locale('id')->translatedFormat('d M Y'),
             'keteranganTanggal' => 'Pukul '.$lead->created_at->format('H.i'),
-            'nilai' => $lead->label_jenis.', '.$lead->items_count.' item',
+            'nilai' => $lead->jenis === \App\Models\Lead::JENIS_KONTAK ? $lead->label_jenis : $lead->label_jenis.', '.$lead->items_count.' item',
             'status' => $lead->label_status,
             'statusKelas' => $warnaStatus[$lead->status] ?? 'bg-slate-100 text-slate-600',
             'peringatan' => null,
@@ -38,7 +38,7 @@
     <x-daftar-dokumen
         kategori="Pelanggan"
         judul="Lead Log"
-        deskripsi="Setiap permintaan penawaran dari keranjang RFQ publik tercatat di sini, termasuk yang dikirim ke WhatsApp."
+        deskripsi="Permintaan penawaran dari keranjang RFQ publik dan pesan dari form Kontak tercatat di sini."
         satuan="lead"
         rute="admin.leads.index"
         :ringkasan="$kartuStatus"
@@ -51,7 +51,7 @@
         :nomor-satu-baris="true"
         :baris="$baris"
         :halaman="$leads"
-        petunjuk-kosong="Lead masuk dengan sendirinya saat pengunjung mengirim permintaan penawaran dari situs."
+        petunjuk-kosong="Lead masuk dengan sendirinya saat pengunjung mengirim permintaan penawaran atau pesan dari situs."
         :filter-tambahan="['jenis', 'dari', 'sampai']"
         kelas-filter="md:grid-cols-2 md:[&>div:first-of-type]:col-span-2 md:[&>button]:col-span-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:[&>div:first-of-type]:col-span-5 xl:[&>button]:col-span-1"
     >

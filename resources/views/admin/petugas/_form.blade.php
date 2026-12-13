@@ -30,7 +30,7 @@
             <label for="role" class="text-sm font-bold text-[#0b1f3a]">Peran</label>
             <select id="role" name="role" required @error('role') aria-invalid="true" aria-describedby="role-error" @enderror class="{{ $input }} @error('role') border-red-500 @else border-slate-300 @enderror">
                 <option value="">Pilih peran</option>
-                @foreach (\App\Models\Petugas::ROLES as $value => $label)
+                @foreach (\App\Models\Petugas::rolesDikelolaAdmin() as $value => $label)
                     <option value="{{ $value }}" @selected(old('role', $akun->role) === $value)>{{ $label }}</option>
                 @endforeach
             </select>

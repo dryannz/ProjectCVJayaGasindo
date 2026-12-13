@@ -44,44 +44,48 @@
                         <dd class="mt-1 whitespace-pre-line font-semibold text-slate-900">{{ $lead->alamat ?: '-' }}</dd>
                     </div>
                     <div class="sm:col-span-2">
-                        <dt class="text-slate-500">Catatan dari pemohon</dt>
+                        <dt class="text-slate-500">{{ $lead->jenis === \App\Models\Lead::JENIS_KONTAK ? 'Pesan dari form Kontak' : 'Catatan dari pemohon' }}</dt>
                         <dd class="mt-1 whitespace-pre-line font-semibold text-slate-900">{{ $lead->catatan ?: '-' }}</dd>
                     </div>
                 </dl>
             </section>
 
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="item">
-                <h2 id="item" class="px-6 pt-6 text-lg font-black text-[#0b1f3a]">Item yang diminta</h2>
-                <div class="mt-4 overflow-x-auto">
-                    <table class="w-full min-w-[560px] text-left text-sm">
-                        <caption class="sr-only">Item permintaan penawaran</caption>
-                        <thead class="bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-500">
-                            <tr>
-                                <th scope="col" class="px-6 py-3 font-bold">Produk / jasa</th>
-                                <th scope="col" class="px-6 py-3 font-bold">Harga tampil</th>
-                                <th scope="col" class="px-6 py-3 text-right font-bold">Jumlah</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            @foreach ($lead->items as $item)
-                            <tr>
-                                <td class="px-6 py-4">
-                                    <p class="font-bold text-[#0b1f3a]">{{ $item->nama_barang }}</p>
-                                    <p class="mt-1 text-xs text-slate-500">{{ $item->idbarangjasa }} &middot; {{ $item->tipe === 'jasa' ? 'Jasa' : 'Produk fisik' }}@if ($item->ukuran && $item->ukuran !== '-') &middot; {{ $item->ukuran }}@endif</p>
-                                </td>
-                                <td class="px-6 py-4 text-slate-600">{{ $item->label_harga ?: '-' }}</td>
-                                <td class="px-6 py-4 text-right font-bold text-slate-900">{{ number_format($item->qty) }} {{ $item->unit && $item->unit !== '-' ? $item->unit : '' }}</td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+            @if ($lead->items->isNotEmpty())
+                <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="item">
+                    <h2 id="item" class="px-6 pt-6 text-lg font-black text-[#0b1f3a]">Item yang diminta</h2>
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="w-full min-w-[560px] text-left text-sm">
+                            <caption class="sr-only">Item permintaan penawaran</caption>
+                            <thead class="bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-500">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 font-bold">Produk / jasa</th>
+                                    <th scope="col" class="px-6 py-3 font-bold">Harga tampil</th>
+                                    <th scope="col" class="px-6 py-3 text-right font-bold">Jumlah</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach ($lead->items as $item)
+                                <tr>
+                                    <td class="px-6 py-4">
+                                        <p class="font-bold text-[#0b1f3a]">{{ $item->nama_barang }}</p>
+                                        <p class="mt-1 text-xs text-slate-500">{{ $item->idbarangjasa }} &middot; {{ $item->tipe === 'jasa' ? 'Jasa' : 'Produk fisik' }}@if ($item->ukuran && $item->ukuran !== '-') &middot; {{ $item->ukuran }}@endif</p>
+                                    </td>
+                                    <td class="px-6 py-4 text-slate-600">{{ $item->label_harga ?: '-' }}</td>
+                                    <td class="px-6 py-4 text-right font-bold text-slate-900">{{ number_format($item->qty) }} {{ $item->unit && $item->unit !== '-' ? $item->unit : '' }}</td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @endif
 
-            <details class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <summary class="cursor-pointer text-sm font-bold text-[#0b1f3a]">Pesan WhatsApp yang dikirim pelanggan</summary>
-                <pre class="mt-4 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 font-sans text-sm leading-6 text-slate-700">{{ $lead->pesan_whatsapp }}</pre>
-            </details>
+            @if (filled($lead->pesan_whatsapp))
+                <details class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <summary class="cursor-pointer text-sm font-bold text-[#0b1f3a]">Pesan WhatsApp yang dikirim pelanggan</summary>
+                    <pre class="mt-4 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 font-sans text-sm leading-6 text-slate-700">{{ $lead->pesan_whatsapp }}</pre>
+                </details>
+            @endif
         </div>
 
         <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-28">

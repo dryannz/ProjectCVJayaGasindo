@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Petugas;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class PetugasSeeder extends Seeder
 {
@@ -17,16 +18,14 @@ class PetugasSeeder extends Seeder
             return;
         }
 
-        // Password sementara PTG001: AdminSales123!
-        // Password sementara PTG002: Teknisi123!
-        // Password sementara PTG003: Pimpinan123!
+        $password = $this->passwordAkun();
+
         $petugas = [
             [
                 'idpetugas' => 'PTG001',
                 'namapetugas' => 'Admin Sales MJG',
                 'notelp' => '081200000001',
                 'email' => 'admin.sales@jayagasindo.test',
-                'password' => 'AdminSales123!',
                 'role' => 'admin_sales',
             ],
             [
@@ -34,7 +33,6 @@ class PetugasSeeder extends Seeder
                 'namapetugas' => 'Teknisi MJG',
                 'notelp' => '081200000002',
                 'email' => 'teknisi@jayagasindo.test',
-                'password' => 'Teknisi123!',
                 'role' => 'teknisi',
             ],
             [
@@ -42,13 +40,35 @@ class PetugasSeeder extends Seeder
                 'namapetugas' => 'Pimpinan MJG',
                 'notelp' => '081200000003',
                 'email' => 'pimpinan@jayagasindo.test',
-                'password' => 'Pimpinan123!',
                 'role' => 'pimpinan',
             ],
         ];
 
         foreach ($petugas as $data) {
-            Petugas::create($data);
+            Petugas::create([...$data, 'password' => $password[$data['role']]]);
         }
+    }
+
+    /**
+     * Diperiksa sebelum akun pertama dibuat, agar tidak ada akun yang setengah jadi.
+     *
+     * @return array<string, string>
+     */
+    private function passwordAkun(): array
+    {
+        $password = (array) config('seeder.password');
+        $variabel = [
+            'admin_sales' => 'SEED_ADMIN_PASSWORD',
+            'teknisi' => 'SEED_TEKNISI_PASSWORD',
+            'pimpinan' => 'SEED_PIMPINAN_PASSWORD',
+        ];
+
+        $kosong = array_filter($variabel, fn (string $role): bool => blank($password[$role] ?? null), ARRAY_FILTER_USE_KEY);
+
+        if ($kosong !== []) {
+            throw new RuntimeException('Akun awal tidak dibuat. Isi dulu variabel berikut di .env: '.implode(', ', $kosong).'. Bila konfigurasi di-cache, jalankan php artisan config:clear.');
+        }
+
+        return $password;
     }
 }

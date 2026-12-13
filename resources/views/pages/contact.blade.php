@@ -35,6 +35,11 @@
                 <label for="message" class="mb-2 block text-sm font-bold">Pesan</label>
                 <textarea id="message" name="message" rows="5" required class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100">{{ old('message') }}</textarea>
             </div>
+            {{-- Honeypot anti-bot: disembunyikan dari pengguna dan pembaca layar. --}}
+            <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                <label for="website">Jangan diisi</label>
+                <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
             <button class="w-full rounded-lg bg-yellow-400 px-5 py-3 font-extrabold text-[#0b1f3a] transition hover:bg-yellow-300">Kirim Pesan</button>
         </form>
     </div>

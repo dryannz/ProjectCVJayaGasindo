@@ -29,7 +29,7 @@ class StorePetugasRequest extends FormRequest
             'namapetugas' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('petugas', 'email')],
             'notelp' => ['required', 'string', 'max:20', 'regex:/^[0-9+\\-\\s()]{8,20}$/'],
-            'role' => ['required', Rule::in(array_keys(Petugas::ROLES))],
+            'role' => ['required', Rule::in(array_keys(Petugas::rolesDikelolaAdmin()))],
             'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
         ];
     }

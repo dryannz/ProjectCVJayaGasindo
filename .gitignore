@@ -30,3 +30,8 @@ Thumbs.db
 .agents
 .codex*
 .docs
+
+# Dump database dan arsip proyek tidak disimpan di repo. SQL skema di database/sql/ tetap disimpan.
+*.sql
+!database/sql/*.sql
+*.zip
