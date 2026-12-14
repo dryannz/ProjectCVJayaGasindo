@@ -53,15 +53,15 @@ class FotoProduk
     }
 
     /** Simpan ke disk publik tanpa menimpa berkas lain, lalu kembalikan path-nya. */
-    public static function simpan(string $webp, string $namaBarang, string $idBarang, ?string $fotoLama = null): string
+    public static function simpan(string $webp, string $namaBarang, string $idBarang, ?string $fotoLama = null, string $folder = self::FOLDER): string
     {
-        $dasar = self::FOLDER.'/'.implode('-', array_filter([
+        $dasar = $folder.'/'.implode('-', array_filter([
             rtrim(Str::limit(Str::slug($namaBarang), 100, ''), '-'),
             Str::slug($idBarang),
         ]));
         $disk = Storage::disk('public');
         $path = "{$dasar}.webp";
-        // Nama yang pernah dipakai produk ini masih ada di cache browser, jadi jangan diulang.
+        // Nama yang pernah dipakai baris ini masih ada di cache browser, jadi jangan diulang.
         $perluAkhiran = $fotoLama !== null && str_starts_with($fotoLama, $dasar);
 
         while ($perluAkhiran || $disk->exists($path)) {
@@ -70,7 +70,7 @@ class FotoProduk
         }
 
         if (! $disk->put($path, $webp)) {
-            throw new RuntimeException('Foto produk gagal disimpan.');
+            throw new RuntimeException('Foto gagal disimpan.');
         }
 
         return $path;

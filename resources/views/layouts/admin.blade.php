@@ -18,6 +18,7 @@
             ['label' => 'Produk', 'route' => 'admin.produk.index', 'match' => 'admin.produk.*'],
             ['label' => 'Kategori', 'route' => 'admin.kategori.index', 'match' => 'admin.kategori.*'],
             ['label' => 'Stok', 'route' => 'admin.stok.index', 'match' => 'admin.stok.*'],
+            ['label' => 'Galeri Proyek', 'route' => 'admin.galeri.index', 'match' => 'admin.galeri.*'],
         ],
         'Pengaturan' => [
             ['label' => 'Profil Saya', 'route' => 'akun.show', 'match' => 'akun.*'],

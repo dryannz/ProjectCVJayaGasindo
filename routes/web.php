@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BarangJasaController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\GaleriController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LeadController;
@@ -84,6 +85,14 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::put('/produk/{barangJasa:idbarangjasa}', [BarangJasaController::class, 'update'])->name('produk.update');
     Route::patch('/produk/{barangJasa:idbarangjasa}/status', [BarangJasaController::class, 'toggleStatus'])->name('produk.status');
     Route::delete('/produk/{barangJasa:idbarangjasa}', [BarangJasaController::class, 'destroy'])->name('produk.destroy');
+
+    Route::get('/galeri', [GaleriController::class, 'index'])->name('galeri.index');
+    Route::get('/galeri/create', [GaleriController::class, 'create'])->name('galeri.create');
+    Route::post('/galeri', [GaleriController::class, 'store'])->name('galeri.store');
+    Route::get('/galeri/{galeri}/edit', [GaleriController::class, 'edit'])->name('galeri.edit');
+    Route::put('/galeri/{galeri}', [GaleriController::class, 'update'])->name('galeri.update');
+    Route::patch('/galeri/{galeri}/status', [GaleriController::class, 'toggleStatus'])->name('galeri.status');
+    Route::delete('/galeri/{galeri}', [GaleriController::class, 'destroy'])->name('galeri.destroy');
 
     Route::get('/customer', [CustomerController::class, 'index'])->name('customer.index');
     Route::get('/customer/create', [CustomerController::class, 'create'])->name('customer.create');

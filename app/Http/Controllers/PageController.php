@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Galeri;
 use App\Models\Lead;
 use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,7 @@ class PageController extends Controller
 
     public function gallery(): View
     {
-        return view('pages.gallery');
+        return view('pages.gallery', ['galeris' => Galeri::query()->aktif()->urutanTampil()->get()]);
     }
 
     public function contact(): View

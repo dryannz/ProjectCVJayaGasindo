@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class HalamanPublikTest extends TestCase
 {
+    use RefreshDatabase;
+
     private string $folderPublik;
 
     protected function setUp(): void
@@ -16,7 +19,7 @@ class HalamanPublikTest extends TestCase
 
         // Folder publik sementara, supaya hasil tidak bergantung pada foto yang ada di proyek.
         $this->folderPublik = storage_path('framework/testing/publik-'.uniqid());
-        File::ensureDirectoryExists($this->folderPublik.'/images/galeri');
+        File::ensureDirectoryExists($this->folderPublik.'/images');
         $this->app->usePublicPath($this->folderPublik);
         $this->withoutVite();
     }
@@ -56,7 +59,6 @@ class HalamanPublikTest extends TestCase
 
         $this->assertStringNotContainsStringIgnoringCase('placeholder', $html);
         $this->assertStringNotContainsString('images/hero.', $html);
-        $this->assertStringNotContainsString('images/galeri/', $html);
     }
 
     public function test_hero_photo_is_shown_when_present_and_loads_first(): void
@@ -83,24 +85,5 @@ class HalamanPublikTest extends TestCase
 
         $this->assertCount(1, $this->tagFoto($html, 'hero.webp'));
         $this->assertCount(0, $this->tagFoto($html, 'hero.jpg'));
-    }
-
-    public function test_gallery_shows_photos_by_slug_and_keeps_the_box_for_the_rest(): void
-    {
-        $this->buatFoto('galeri/instalasi-jalur-pipa-gas.webp', 600, 400);
-        $this->buatFoto('galeri/reparasi-tangki.jpg', 500, 300);
-
-        $html = $this->get('/galeri')->getContent();
-
-        foreach (['instalasi-jalur-pipa-gas.webp' => ['Instalasi jalur pipa gas', '600', '400'], 'reparasi-tangki.jpg' => ['Reparasi tangki', '500', '300']] as $berkas => [$label, $lebar, $tinggi]) {
-            $tag = $this->tagFoto($html, 'galeri/'.$berkas);
-            $this->assertCount(1, $tag, $berkas);
-            $this->assertStringContainsString('loading="lazy"', $tag[0]);
-            $this->assertStringContainsString("width=\"{$lebar}\" height=\"{$tinggi}\"", $tag[0]);
-            $this->assertMatchesRegularExpression('/alt="[^"]*'.preg_quote(mb_strtolower($label), '/').'[^"]*"/i', $tag[0]);
-        }
-
-        $this->assertStringNotContainsString('persiapan-tabung-industri', $html);
-        $this->assertSame(1, substr_count($html, 'bg-gradient-to-br'));
     }
 }
