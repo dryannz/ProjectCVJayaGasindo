@@ -1,23 +1,23 @@
 {{--
     Tabel stok per hari ini. Butuh: $stok (ringkasan, daftar), $tautanUbah (bool, tautan ke ubah produk).
 --}}
-<dl class="mt-5 grid grid-cols-3 gap-3">
-    <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+<dl class="mt-4 grid grid-cols-3 gap-2">
+    <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
         <dt class="text-xs font-semibold text-slate-500">Produk fisik aktif</dt>
-        <dd class="mt-1 text-2xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($stok['ringkasan']['total_fisik_aktif'], 0, ',', '.') }}</dd>
+        <dd class="mt-1 text-xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($stok['ringkasan']['total_fisik_aktif'], 0, ',', '.') }}</dd>
     </div>
-    <div class="rounded-xl border border-yellow-200 bg-yellow-50 p-3">
+    <div class="rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2">
         <dt class="text-xs font-semibold text-yellow-900">Menipis</dt>
-        <dd class="mt-1 text-2xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($stok['ringkasan']['menipis'], 0, ',', '.') }}</dd>
+        <dd class="mt-1 text-xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($stok['ringkasan']['menipis'], 0, ',', '.') }}</dd>
     </div>
-    <div class="rounded-xl border border-red-200 bg-red-50 p-3">
+    <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2">
         <dt class="text-xs font-semibold text-red-800">Habis</dt>
-        <dd class="mt-1 text-2xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($stok['ringkasan']['habis'], 0, ',', '.') }}</dd>
+        <dd class="mt-1 text-xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($stok['ringkasan']['habis'], 0, ',', '.') }}</dd>
     </div>
 </dl>
 
 @if ($stok['daftar']->isEmpty())
-    <p class="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm font-semibold text-slate-500">Belum ada data. Tidak ada produk fisik aktif yang stoknya menipis atau habis.</p>
+    <p class="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-center text-sm font-semibold text-slate-500">Belum ada data. Tidak ada produk fisik aktif yang stoknya menipis atau habis.</p>
 @else
     <div class="mt-4 overflow-x-auto">
         <table class="w-full min-w-[30rem] text-left text-sm">

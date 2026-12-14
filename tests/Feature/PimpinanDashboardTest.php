@@ -314,7 +314,7 @@ class PimpinanDashboardTest extends TestCase
         $this->actingAs(Petugas::factory()->create(['role' => 'pimpinan']))
             ->get(route('pimpinan.dashboard'))
             ->assertOk()
-            ->assertSeeInOrder(['Penjualan per kategori', 'Gas Industri', '100% · qty 2', 'Kategori', 'Rp 1.500.000 (100%, qty 2)']);
+            ->assertSeeInOrder(['Penjualan per kategori', 'Gas Industri', '100% · qty 2', '>Kategori</th>', 'Rp 1.500.000 (100%, qty 2)'], false);
     }
 
     public function test_work_orders_are_counted_per_status_with_cancellations_separate(): void
@@ -408,7 +408,7 @@ class PimpinanDashboardTest extends TestCase
             ->assertDontSee('E-Catalog');
     }
 
-    public function test_money_comes_first_and_sections_state_their_period(): void
+    public function test_money_comes_first_and_only_dated_sections_repeat_a_date(): void
     {
         $this->desember2026();
 
@@ -416,7 +416,11 @@ class PimpinanDashboardTest extends TestCase
             ->get(route('pimpinan.dashboard'))
             ->assertOk()
             ->assertSeeInOrder(['Ringkasan keuangan', 'Nilai tagihan', 'Nilai penerimaan', 'Piutang per 15 Desember 2026', 'Lead masuk', 'Invoice lewat jatuh tempo', 'Corong penjualan'])
-            ->assertSee('Periode 1 Desember 2026 – 31 Desember 2026')
+            ->assertSee('1 Desember 2026 – 31 Desember 2026')
+            ->assertDontSee('Periode 1 Desember 2026')
+            ->assertSee('Per 15 Desember 2026')
+            ->assertSee('6 bulan terakhir sampai 15 Desember 2026')
+            ->assertSee('sama dengan atau di bawah stok minimum masing-masing produk')
             ->assertDontSee('Kembali ke bulan ini');
     }
 
@@ -427,7 +431,7 @@ class PimpinanDashboardTest extends TestCase
         $this->actingAs(Petugas::factory()->create(['role' => 'pimpinan']))
             ->get(route('pimpinan.dashboard', ['periode' => 'bulan_lalu']))
             ->assertOk()
-            ->assertSee('Periode 1 November 2026 – 30 November 2026')
+            ->assertSee('1 November 2026 – 30 November 2026')
             ->assertSee('Kembali ke bulan ini');
     }
 

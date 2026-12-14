@@ -86,6 +86,7 @@ class DashboardAccessTest extends TestCase
             ->get(route('pimpinan.dashboard'))
             ->assertOk()
             ->assertSee('Belum ada data.')
+            ->assertSee('Tidak ada invoice yang lewat jatuh tempo.')
             ->assertSee('Rp 0');
     }
 
