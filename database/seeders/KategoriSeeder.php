@@ -9,12 +9,12 @@ class KategoriSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['Kategori 1', 'Kategori 2'] as $urutan => $nama) {
+        foreach (['Gas Industri', 'Gas Media', 'Jasa Instalasi', 'Jasa Reparasi dan Perawatan'] as $indeks => $nama) {
             Kategori::updateOrCreate(
                 ['slug' => str($nama)->slug()],
                 [
                     'nama' => $nama,
-                    'urutan' => $urutan,
+                    'urutan' => $indeks + 1,
                 ],
             );
         }
