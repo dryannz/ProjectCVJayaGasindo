@@ -1,4 +1,4 @@
-@extends('layouts.layout', ['title' => 'Permintaan Tercatat'])
+@extends('layouts.layout', ['title' => 'Permintaan Tercatat', 'noindex' => true])
 
 @section('content')
     <section class="mx-auto max-w-2xl px-5 py-16 text-center lg:py-24">

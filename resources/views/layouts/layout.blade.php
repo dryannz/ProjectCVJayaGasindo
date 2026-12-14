@@ -4,9 +4,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ $description ?? ''.config('perusahaan.nama').' adalah general supplier dan mitra instalasi gas industri serta media terpercaya.' }}">
+    @php
+        $judul = ($title ?? 'Company Profile').' | '.config('perusahaan.nama');
+        $deskripsi = \App\Support\Seo::deskripsi($description ?? null);
+        $urlHalaman = \App\Support\Seo::url(request()->path());
+        $gambarBagikan = ($ogImage ?? null) ?: \App\Support\Seo::logo();
+    @endphp
+    <meta name="description" content="{{ $deskripsi }}">
+    @if ($noindex ?? false)
+        <meta name="robots" content="noindex, nofollow">
+    @else
+        {{-- Tanpa query string: hasil filter dan pencarian menunjuk ke halaman utamanya. --}}
+        <link rel="canonical" href="{{ $urlHalaman }}">
+    @endif
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+    <meta property="og:site_name" content="{{ config('perusahaan.nama') }}">
+    <meta property="og:title" content="{{ $judul }}">
+    <meta property="og:description" content="{{ $deskripsi }}">
+    <meta property="og:url" content="{{ $urlHalaman }}">
+    <meta name="twitter:card" content="{{ ($ogImage ?? null) ? 'summary_large_image' : 'summary' }}">
+    <meta name="twitter:title" content="{{ $judul }}">
+    <meta name="twitter:description" content="{{ $deskripsi }}">
+    @if ($gambarBagikan)
+        <meta property="og:image" content="{{ $gambarBagikan }}">
+        <meta name="twitter:image" content="{{ $gambarBagikan }}">
+    @endif
     <meta name="theme-color" content="#0b1f3a">
-    <title>{{ $title ?? 'Company Profile' }} | {{ config('perusahaan.nama') }}</title>
+    <title>{{ $judul }}</title>
+    @foreach (array_filter([\App\Support\Seo::organisasi(), $dataProduk ?? null]) as $data)
+        <script type="application/ld+json">{!! \App\Support\Seo::json($data) !!}</script>
+    @endforeach
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 

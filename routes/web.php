@@ -28,6 +28,7 @@ Route::controller(PageController::class)->group(function (): void {
     Route::get('/galeri', 'gallery')->name('gallery');
     Route::get('/kontak', 'contact')->name('contact');
     Route::post('/kontak', 'submitContact')->middleware('throttle:5,1,kontak')->name('contact.submit');
+    Route::get('/robots.txt', 'robots')->name('robots');
 });
 
 Route::controller(KatalogController::class)->group(function (): void {

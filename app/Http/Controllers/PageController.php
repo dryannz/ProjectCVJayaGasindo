@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lead;
+use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -32,6 +34,20 @@ class PageController extends Controller
     public function contact(): View
     {
         return view('pages.contact');
+    }
+
+    /** Dibuat lewat route karena baris Sitemap harus memuat alamat lengkap dari APP_URL. */
+    public function robots(): Response
+    {
+        $tertutup = ['/admin', '/teknisi', '/pimpinan', '/akun', '/login', '/rfq'];
+
+        return response(implode("\n", [
+            'User-agent: *',
+            ...array_map(fn (string $jalur): string => "Disallow: {$jalur}", $tertutup),
+            '',
+            'Sitemap: '.Seo::rute('sitemap'),
+            '',
+        ]), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     public function submitContact(Request $request): RedirectResponse

@@ -1,5 +1,8 @@
 @extends('layouts.layout', [
     'title' => $barangJasa->nama_barang,
+    'ogType' => 'product',
+    'ogImage' => \App\Support\Seo::gambarProduk($barangJasa),
+    'dataProduk' => \App\Support\Seo::produk($barangJasa),
     'description' => $barangJasa->deskripsi ?: $barangJasa->nama_barang . ' dari ' . config('perusahaan.nama') . '.',
 ])
 

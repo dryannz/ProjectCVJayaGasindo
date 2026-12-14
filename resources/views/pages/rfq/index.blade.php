@@ -1,5 +1,6 @@
 @extends('layouts.layout', [
     'title' => 'Keranjang RFQ',
+    'noindex' => true,
     'description' => 'Kumpulkan produk dan jasa yang Anda butuhkan, lalu minta penawaran dari ' . config('perusahaan.nama') . ' lewat WhatsApp.',
 ])
 

@@ -6,6 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <meta name="description" content="Area laporan pimpinan {{ config('perusahaan.nama') }}.">
     <meta name="theme-color" content="#0b1f3a">
     <title>@yield('title', 'Area Pimpinan') | {{ config('perusahaan.nama') }}</title>
