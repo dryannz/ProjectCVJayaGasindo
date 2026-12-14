@@ -33,6 +33,7 @@ class BarangJasa extends Model
         'mode_harga',
         'price',
         'stok',
+        'stok_minimum',
         'gambar',
         'is_active',
     ];
@@ -42,6 +43,7 @@ class BarangJasa extends Model
         return [
             'price' => 'decimal:2',
             'stok' => 'integer',
+            'stok_minimum' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -82,21 +84,32 @@ class BarangJasa extends Model
         $query->where(fn (Builder $query) => $query->whereNull('stok')->orWhere('stok', '<=', 0));
     }
 
-    public function scopeStokMenipis(Builder $query, int $batas): void
+    public function scopeStokMenipis(Builder $query): void
     {
-        $query->where('stok', '>', 0)->where('stok', '<=', $batas);
+        $query->where('stok', '>', 0)->whereRaw('stok <= coalesce(stok_minimum, ?)', [self::batasStokGlobal()]);
+    }
+
+    /** Batas menipis untuk produk yang stok minimumnya tidak diisi. */
+    public static function batasStokGlobal(): int
+    {
+        return (int) config('inventory.low_stock_threshold', 5);
+    }
+
+    public function batasStokMinimum(): int
+    {
+        return $this->stok_minimum ?? self::batasStokGlobal();
     }
 
     /**
      * @return 'habis'|'menipis'|'aman'
      */
-    public function statusStok(int $batas): string
+    public function statusStok(): string
     {
         $stok = (int) $this->stok;
 
         return match (true) {
             $stok <= 0 => 'habis',
-            $stok <= $batas => 'menipis',
+            $stok <= $this->batasStokMinimum() => 'menipis',
             default => 'aman',
         };
     }

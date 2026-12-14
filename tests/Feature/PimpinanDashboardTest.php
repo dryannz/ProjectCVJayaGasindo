@@ -45,7 +45,7 @@ class PimpinanDashboardTest extends TestCase
         $this->assertTrue($hasil['top_customer']->isEmpty());
         $this->assertTrue($hasil['top_produk']->isEmpty());
         $this->assertTrue($hasil['penjualan_per_kategori']->isEmpty());
-        $this->assertSame(['total_fisik_aktif' => 0, 'menipis' => 0, 'habis' => 0, 'batas_menipis' => 5], $hasil['stok']['ringkasan']);
+        $this->assertSame(['total_fisik_aktif' => 0, 'menipis' => 0, 'habis' => 0], $hasil['stok']['ringkasan']);
     }
 
     public function test_summary_counts_documents_in_period_and_skips_cancelled_ones(): void
@@ -350,10 +350,26 @@ class PimpinanDashboardTest extends TestCase
 
         $stok = app(PimpinanDashboard::class)->build($this->desember2026())['stok'];
 
-        $this->assertSame(['total_fisik_aktif' => 5, 'menipis' => 2, 'habis' => 2, 'batas_menipis' => 5], $stok['ringkasan']);
+        $this->assertSame(['total_fisik_aktif' => 5, 'menipis' => 2, 'habis' => 2], $stok['ringkasan']);
         $this->assertSame(['Belum diisi', 'Kosong', 'Tipis', 'Batas'], $stok['daftar']->pluck('nama_barang')->all());
         $this->assertSame(['Habis', 'Habis', 'Menipis', 'Menipis'], $stok['daftar']->pluck('status')->all());
         $this->assertSame('Gas Industri', $stok['daftar'][2]['kategori']);
+    }
+
+    public function test_stock_figures_use_each_product_minimum_stock(): void
+    {
+        config(['inventory.low_stock_threshold' => 5]);
+
+        BarangJasa::factory()->create(['nama_barang' => 'Minimum Tinggi', 'stok' => 15, 'stok_minimum' => 20]);
+        BarangJasa::factory()->create(['nama_barang' => 'Minimum Rendah', 'stok' => 4, 'stok_minimum' => 2]);
+        BarangJasa::factory()->create(['nama_barang' => 'Minimum Nol', 'stok' => 1, 'stok_minimum' => 0]);
+        BarangJasa::factory()->create(['nama_barang' => 'Bawaan', 'stok' => 5]);
+        BarangJasa::factory()->habis()->create(['nama_barang' => 'Kosong', 'stok_minimum' => 0]);
+
+        $stok = app(PimpinanDashboard::class)->build($this->desember2026())['stok'];
+
+        $this->assertSame(['total_fisik_aktif' => 5, 'menipis' => 2, 'habis' => 1], $stok['ringkasan']);
+        $this->assertSame(['Kosong', 'Bawaan', 'Minimum Tinggi'], $stok['daftar']->pluck('nama_barang')->all());
     }
 
     public function test_stock_table_shows_at_most_ten_products(): void

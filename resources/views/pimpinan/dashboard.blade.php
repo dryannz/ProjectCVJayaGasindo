@@ -310,7 +310,7 @@
 
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 @include('dashboard._judul-bagian', ['keterangan' => $labelHariIni, 'judul' => 'Stok produk'])
-                <p class="mt-1 text-sm text-slate-600">Produk fisik aktif yang menipis ({{ $dashboard['stok']['ringkasan']['batas_menipis'] }} atau kurang) atau habis, maksimal {{ \App\Services\Dashboard\PimpinanDashboard::BATAS_BARIS_STOK }} dari stok terendah.</p>
+                <p class="mt-1 text-sm text-slate-600">Produk fisik aktif yang menipis (di batas minimum masing-masing atau kurang) atau habis, maksimal {{ \App\Services\Dashboard\PimpinanDashboard::BATAS_BARIS_STOK }} dari stok terendah.</p>
                 @include('dashboard._stok-menipis', ['stok' => $dashboard['stok'], 'tautanUbah' => false])
             </div>
         </section>

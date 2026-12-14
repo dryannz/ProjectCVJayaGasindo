@@ -132,6 +132,58 @@ class AdminCatalogTest extends TestCase
         ]);
     }
 
+    public function test_minimum_stock_is_saved_and_can_be_cleared(): void
+    {
+        $petugas = Petugas::factory()->create(['role' => 'admin_sales']);
+        $data = [
+            'tipe' => 'fisik',
+            'nama_barang' => 'Selang Gas',
+            'ukuran' => '1/2 inch',
+            'unit' => 'pcs',
+            'mode_harga' => 'fix',
+            'price' => 125000,
+        ];
+
+        $this->actingAs($petugas)
+            ->post(route('admin.produk.store'), [...$data, 'stok' => 8, 'stok_minimum' => 20])
+            ->assertSessionHasNoErrors();
+
+        $produk = BarangJasa::query()->sole();
+        $this->assertSame(20, $produk->stok_minimum);
+
+        $this->actingAs($petugas)
+            ->put(route('admin.produk.update', $produk), [...$data, 'stok_minimum' => ''])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($produk->fresh()->stok_minimum);
+    }
+
+    public function test_changing_a_product_to_a_service_clears_its_minimum_stock(): void
+    {
+        $produk = BarangJasa::factory()->create(['stok' => 0, 'stok_minimum' => 7]);
+
+        $this->actingAs(Petugas::factory()->create(['role' => 'admin_sales']))
+            ->put(route('admin.produk.update', $produk), [
+                'tipe' => 'jasa',
+                'nama_barang' => $produk->nama_barang,
+                'ukuran' => $produk->ukuran,
+                'unit' => $produk->unit,
+                'mode_harga' => 'rfq',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($produk->fresh()->stok_minimum);
+    }
+
+    public function test_negative_minimum_stock_is_rejected(): void
+    {
+        $produk = BarangJasa::factory()->create();
+
+        $this->actingAs(Petugas::factory()->create(['role' => 'admin_sales']))
+            ->put(route('admin.produk.update', $produk), ['stok_minimum' => -1])
+            ->assertSessionHasErrors(['stok_minimum' => 'Stok minimum tidak boleh kurang dari 0.']);
+    }
+
     public function test_service_product_forces_stock_and_rfq_forces_price_to_null(): void
     {
         $petugas = Petugas::factory()->create(['role' => 'admin_sales']);

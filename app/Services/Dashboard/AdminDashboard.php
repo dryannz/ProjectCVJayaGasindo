@@ -33,7 +33,7 @@ class AdminDashboard
      * @return array{
      *     tindak_lanjut: array{lead_baru: int, lead_total: int, quotation_draft: int, quotation_terkirim: int, quotation_kadaluarsa: int, po_draft: int, po_tanpa_dokumen: int, po_tanpa_dokumen_daftar: Collection<int, Po>, work_order_menunggu: int, surat_jalan_draft: int, surat_jalan_belum_diterima: int, invoice_lewat_jatuh_tempo: int, invoice_lewat_jatuh_tempo_nilai: int},
      *     katalog: array{produk_aktif: int, kategori: int},
-     *     stok: array{ringkasan: array{total_fisik_aktif: int, menipis: int, habis: int, batas_menipis: int}, daftar: Collection<int, array{idbarangjasa: string, nama_barang: string, kategori: string|null, unit: string|null, stok: int, status: string}>},
+     *     stok: array{ringkasan: array{total_fisik_aktif: int, menipis: int, habis: int}, daftar: Collection<int, array{idbarangjasa: string, nama_barang: string, kategori: string|null, unit: string|null, stok: int, status: string}>},
      *     aktivitas: Collection<int, array{jenis: string, nomor: string, pihak: string, status: string, peristiwa: string, waktu: CarbonInterface, url: string}>,
      *     ringkasan: array{lead: int, quotation: int, po: int, surat_jalan: int, invoice: int, nilai_tagihan: int, nilai_penerimaan: int}
      * }

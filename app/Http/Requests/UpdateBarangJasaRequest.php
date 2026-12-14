@@ -24,6 +24,7 @@ class UpdateBarangJasaRequest extends FormRequest
             'unit' => ['required', 'string', 'max:30'],
             'mode_harga' => ['required', 'in:fix,rfq,khusus'],
             'price' => ['nullable', 'numeric', 'min:0.01'],
+            'stok_minimum' => ['nullable', 'integer', 'min:0', 'max:4294967295'],
             'gambar' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width='.FotoProduk::SISI_MAKS_UNGGAH.',max_height='.FotoProduk::SISI_MAKS_UNGGAH],
             'is_active' => ['sometimes', 'boolean'],
             'hapus_gambar' => ['sometimes', 'boolean'],
@@ -32,6 +33,10 @@ class UpdateBarangJasaRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->input('tipe') === 'jasa') {
+            $this->merge(['stok_minimum' => null]);
+        }
+
         if ($this->input('mode_harga') === 'rfq') {
             $this->merge(['price' => null]);
         }
@@ -72,6 +77,9 @@ class UpdateBarangJasaRequest extends FormRequest
             'mode_harga.in' => 'Mode harga tidak valid.',
             'price.numeric' => 'Harga harus berupa angka.',
             'price.min' => 'Harga harus lebih besar dari 0.',
+            'stok_minimum.integer' => 'Stok minimum harus berupa angka bulat.',
+            'stok_minimum.min' => 'Stok minimum tidak boleh kurang dari 0.',
+            'stok_minimum.max' => 'Stok minimum terlalu besar.',
             'gambar.file' => 'Gambar produk tidak valid.',
             'gambar.image' => 'Berkas yang diunggah bukan gambar.',
             'gambar.dimensions' => 'Dimensi gambar maksimal '.FotoProduk::SISI_MAKS_UNGGAH.' x '.FotoProduk::SISI_MAKS_UNGGAH.' piksel.',

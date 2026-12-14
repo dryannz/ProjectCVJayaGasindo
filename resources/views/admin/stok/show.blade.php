@@ -14,7 +14,7 @@
             <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <p class="mb-1 text-sm font-semibold text-slate-600">Stok sekarang</p>
-                    @include('admin.stok._jumlah', ['product' => $product, 'threshold' => $threshold])
+                    @include('admin.stok._jumlah', ['product' => $product])
                 </div>
                 <div class="flex flex-wrap gap-2">
                     @include('admin.stok._tombol-aksi', ['product' => $product])

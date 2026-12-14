@@ -8,6 +8,7 @@ use App\Models\Po;
 use App\Models\StokMutasi;
 use App\Models\SuratJalan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\TestCase;
 
 class AdminStockPageTest extends TestCase
@@ -66,6 +67,31 @@ class AdminStockPageTest extends TestCase
             ->assertSee('Barang Habis')
             ->assertDontSee('Barang Menipis')
             ->assertDontSee('Barang Nonaktif');
+    }
+
+    public function test_a_product_minimum_stock_overrides_the_global_threshold(): void
+    {
+        config(['inventory.low_stock_threshold' => 5]);
+        BarangJasa::factory()->create(['nama_barang' => 'Minimum Tinggi', 'stok' => 15, 'stok_minimum' => 20]);
+        BarangJasa::factory()->create(['nama_barang' => 'Tepat Minimum', 'stok' => 20, 'stok_minimum' => 20]);
+        BarangJasa::factory()->create(['nama_barang' => 'Minimum Rendah', 'stok' => 4, 'stok_minimum' => 2]);
+        BarangJasa::factory()->create(['nama_barang' => 'Bawaan Menipis', 'stok' => 5]);
+        BarangJasa::factory()->create(['nama_barang' => 'Bawaan Aman', 'stok' => 6]);
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.stok.index', ['stok' => 'menipis']))
+            ->assertViewHas('counts', ['semua' => 5, 'menipis' => 3, 'habis' => 0])
+            ->assertViewHas('products', fn (LengthAwarePaginator $page): bool => $page->pluck('nama_barang')->all() === ['Bawaan Menipis', 'Minimum Tinggi', 'Tepat Minimum']);
+    }
+
+    public function test_stock_card_marks_a_product_low_by_its_own_minimum(): void
+    {
+        $product = BarangJasa::factory()->create(['stok' => 15, 'stok_minimum' => 20]);
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.stok.show', $product))
+            ->assertOk()
+            ->assertSee('Menipis');
     }
 
     public function test_search_keeps_the_selected_filter(): void

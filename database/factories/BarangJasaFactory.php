@@ -28,6 +28,7 @@ class BarangJasaFactory extends Factory
             'mode_harga' => 'fix',
             'price' => 125000,
             'stok' => 10,
+            'stok_minimum' => null,
             'gambar' => null,
             'is_active' => true,
         ];

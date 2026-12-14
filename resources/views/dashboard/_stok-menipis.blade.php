@@ -7,7 +7,7 @@
         <dd class="mt-1 text-2xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($stok['ringkasan']['total_fisik_aktif'], 0, ',', '.') }}</dd>
     </div>
     <div class="rounded-xl border border-yellow-200 bg-yellow-50 p-3">
-        <dt class="text-xs font-semibold text-yellow-900">Menipis (1–{{ $stok['ringkasan']['batas_menipis'] }})</dt>
+        <dt class="text-xs font-semibold text-yellow-900">Menipis</dt>
         <dd class="mt-1 text-2xl font-black tabular-nums text-[#0b1f3a]">{{ number_format($stok['ringkasan']['menipis'], 0, ',', '.') }}</dd>
     </div>
     <div class="rounded-xl border border-red-200 bg-red-50 p-3">

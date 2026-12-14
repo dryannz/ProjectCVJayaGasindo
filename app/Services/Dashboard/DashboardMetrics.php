@@ -107,19 +107,19 @@ class DashboardMetrics
     /**
      * Posisi stok per hari ini untuk produk fisik aktif. Stok kosong (NULL) dianggap habis.
      *
-     * @return array{total_fisik_aktif: int, menipis: int, habis: int, batas_menipis: int}
+     * Batas menipis mengikuti stok minimum tiap produk, atau batas global bila kosong.
+     *
+     * @return array{total_fisik_aktif: int, menipis: int, habis: int}
      */
     public function ringkasanStok(): array
     {
-        $batas = $this->batasStokMenipis();
-
         $hasil = $this->produkFisikAktif()
             ->toBase()
             ->selectRaw(
                 'count(*) as total, '
                 .'coalesce(sum(case when coalesce(stok, 0) = 0 then 1 else 0 end), 0) as habis, '
-                .'coalesce(sum(case when coalesce(stok, 0) > 0 and coalesce(stok, 0) <= ? then 1 else 0 end), 0) as menipis',
-                [$batas],
+                .'coalesce(sum(case when coalesce(stok, 0) > 0 and coalesce(stok, 0) <= coalesce(stok_minimum, ?) then 1 else 0 end), 0) as menipis',
+                [BarangJasa::batasStokGlobal()],
             )
             ->first();
 
@@ -127,7 +127,6 @@ class DashboardMetrics
             'total_fisik_aktif' => (int) ($hasil->total ?? 0),
             'menipis' => (int) ($hasil->menipis ?? 0),
             'habis' => (int) ($hasil->habis ?? 0),
-            'batas_menipis' => $batas,
         ];
     }
 
@@ -138,11 +137,9 @@ class DashboardMetrics
      */
     public function daftarStokMenipis(int $batasBaris): Collection
     {
-        $batas = $this->batasStokMenipis();
-
         return $this->produkFisikAktif()
             ->with('kategori:id,nama')
-            ->whereRaw('coalesce(stok, 0) <= ?', [$batas])
+            ->whereRaw('coalesce(stok, 0) <= coalesce(stok_minimum, ?)', [BarangJasa::batasStokGlobal()])
             ->orderByRaw('coalesce(stok, 0)')
             ->orderBy('nama_barang')
             ->limit($batasBaris)
@@ -155,11 +152,6 @@ class DashboardMetrics
                 'stok' => (int) ($produk->stok ?? 0),
                 'status' => (int) ($produk->stok ?? 0) === 0 ? 'Habis' : 'Menipis',
             ]);
-    }
-
-    public function batasStokMenipis(): int
-    {
-        return (int) config('inventory.low_stock_threshold', 5);
     }
 
     /**

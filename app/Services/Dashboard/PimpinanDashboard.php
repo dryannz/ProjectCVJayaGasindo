@@ -38,7 +38,7 @@ class PimpinanDashboard
      *     top_produk: Collection<int, array{nama: string, qty: int, nilai: int}>,
      *     penjualan_per_kategori: Collection<int, array{nama: string, qty: int, nilai: int, persen: int|null}>,
      *     work_order: array{per_status: array<string, int>, dibatalkan: int},
-     *     stok: array{ringkasan: array{total_fisik_aktif: int, menipis: int, habis: int, batas_menipis: int}, daftar: Collection<int, array{idbarangjasa: string, nama_barang: string, kategori: string|null, unit: string|null, stok: int, status: string}>},
+     *     stok: array{ringkasan: array{total_fisik_aktif: int, menipis: int, habis: int}, daftar: Collection<int, array{idbarangjasa: string, nama_barang: string, kategori: string|null, unit: string|null, stok: int, status: string}>},
      *     lead_per_jenis: array<string, int>
      * }
      */

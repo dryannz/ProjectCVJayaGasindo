@@ -138,7 +138,7 @@
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 id="stok-title" class="text-xl font-black text-[#0b1f3a]">Stok fisik menipis dan habis</h2>
-                    <p class="mt-1 text-sm text-slate-600">Per hari ini. Produk fisik aktif dengan stok {{ $dashboard['stok']['ringkasan']['batas_menipis'] }} atau kurang, dari yang terendah.</p>
+                    <p class="mt-1 text-sm text-slate-600">Per hari ini. Produk fisik aktif dengan stok di batas minimum masing-masing atau kurang, dari yang terendah.</p>
                 </div>
                 <div class="flex flex-wrap gap-x-5">
                     <a href="{{ route('admin.stok.index') }}" class="inline-flex min-h-11 items-center rounded-lg font-bold text-red-700 underline decoration-red-300 decoration-2 underline-offset-4 hover:text-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Buka halaman stok</a>

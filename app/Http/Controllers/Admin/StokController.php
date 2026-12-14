@@ -23,9 +23,8 @@ class StokController extends Controller
         $search = trim((string) $request->input('q', ''));
         $filter = (string) $request->input('stok', 'semua');
         $filter = in_array($filter, self::FILTERS, true) ? $filter : 'semua';
-        $threshold = $this->threshold();
 
-        $products = $this->physicalProducts($filter, $threshold)
+        $products = $this->physicalProducts($filter)
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('idbarangjasa', 'like', "%{$search}%")
@@ -41,9 +40,9 @@ class StokController extends Controller
             'products' => $products,
             'search' => $search,
             'filter' => $filter,
-            'threshold' => $threshold,
+            'threshold' => BarangJasa::batasStokGlobal(),
             'counts' => collect(self::FILTERS)
-                ->mapWithKeys(fn (string $name): array => [$name => $this->physicalProducts($name, $threshold)->count()])
+                ->mapWithKeys(fn (string $name): array => [$name => $this->physicalProducts($name)->count()])
                 ->all(),
             'mutations' => StokMutasi::query()
                 ->with(['barangJasa', 'petugas', 'po', 'suratJalan'])
@@ -62,7 +61,6 @@ class StokController extends Controller
 
         return view('admin.stok.show', [
             'product' => $barangJasa->load('kategori'),
-            'threshold' => $this->threshold(),
             'mutations' => $barangJasa->stokMutasi()
                 ->with(['petugas', 'po', 'suratJalan'])
                 ->latest('created_at')
@@ -108,12 +106,12 @@ class StokController extends Controller
      *
      * @return Builder<BarangJasa>
      */
-    private function physicalProducts(string $filter, int $threshold): Builder
+    private function physicalProducts(string $filter): Builder
     {
         $query = BarangJasa::query()->where('tipe', 'fisik');
 
         return match ($filter) {
-            'menipis' => $query->aktif()->stokMenipis($threshold),
+            'menipis' => $query->aktif()->stokMenipis(),
             'habis' => $query->aktif()->stokHabis(),
             default => $query,
         };
@@ -127,10 +125,5 @@ class StokController extends Controller
         $id = $request->old('idbarangjasa');
 
         return is_string($id) ? BarangJasa::query()->where('tipe', 'fisik')->find($id) : null;
-    }
-
-    private function threshold(): int
-    {
-        return (int) config('inventory.low_stock_threshold', 5);
     }
 }

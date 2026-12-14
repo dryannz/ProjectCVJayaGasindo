@@ -7,7 +7,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <h1 class="text-3xl font-black leading-tight text-[#0b1f3a]">Stok dan mutasi</h1>
-                <p class="mt-2 text-sm leading-6 text-slate-600">Stok barang fisik. Menipis: sisa 1 sampai {{ $threshold }}. Habis: sisa 0.</p>
+                <p class="mt-2 text-sm leading-6 text-slate-600">Stok barang fisik. Menipis: sisa 1 sampai batas minimum tiap produk (bawaan {{ $threshold }}). Habis: sisa 0.</p>
             </div>
             <a href="{{ route('admin.produk.index', ['tipe' => 'fisik']) }}" class="inline-flex min-h-11 w-fit items-center rounded-lg border border-[#0b1f3a] bg-white px-4 text-sm font-bold text-[#0b1f3a] hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Kelola produk fisik</a>
         </div>
@@ -67,7 +67,7 @@
                                 <p class="font-bold text-[#0b1f3a]">{{ $product->nama_barang }}</p>
                                 <p class="mt-1 text-xs text-slate-600">{{ $product->idbarangjasa }} · {{ $product->unit }}@unless ($product->is_active) · Nonaktif @endunless</p>
                             </div>
-                            @include('admin.stok._jumlah', ['product' => $product, 'threshold' => $threshold])
+                            @include('admin.stok._jumlah', ['product' => $product])
                             <div class="flex flex-wrap items-center gap-2">
                                 @include('admin.stok._tombol-aksi', ['product' => $product])
                                 <a href="{{ route('admin.stok.show', $product) }}" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-bold text-red-700 underline decoration-red-300 decoration-2 underline-offset-4 hover:text-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Kartu stok<span class="sr-only"> {{ $product->nama_barang }}</span></a>

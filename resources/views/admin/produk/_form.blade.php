@@ -92,6 +92,12 @@
                     <p class="mt-2 text-sm leading-6 text-slate-600">Dimulai dari 0. Setelah disimpan, isi lewat modul Stok.</p>
                 @endif
             </div>
+            <div data-stock-minimum-field>
+                <label for="stok_minimum" class="text-sm font-bold text-[#0b1f3a]">Stok minimum <span class="font-normal text-slate-500">(opsional)</span></label>
+                <input id="stok_minimum" name="stok_minimum" value="{{ old('stok_minimum', $barangJasa?->stok_minimum) }}" type="number" min="0" step="1" data-stock-minimum-input aria-describedby="stok-minimum-bantuan" class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
+                <p id="stok-minimum-bantuan" class="mt-2 text-xs leading-5 text-slate-500">Produk ditandai menipis saat stoknya sama dengan angka ini atau kurang. Kosongkan untuk memakai batas bawaan ({{ \App\Models\BarangJasa::batasStokGlobal() }}).</p>
+                @error('stok_minimum')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
+            </div>
         </div>
     </section>
 
@@ -135,6 +141,8 @@
             const priceMode = document.querySelector('[data-price-mode]');
             const stockField = document.querySelector('[data-stock-field]');
             const stockInput = document.querySelector('[data-stock-input]');
+            const stockMinimumField = document.querySelector('[data-stock-minimum-field]');
+            const stockMinimumInput = document.querySelector('[data-stock-minimum-input]');
             const priceField = document.querySelector('[data-price-field]');
             const priceInput = document.querySelector('[data-price-input]');
             const priceOptional = document.querySelector('[data-price-optional]');
@@ -151,6 +159,11 @@
                 if (stockInput) {
                     stockInput.disabled = isService;
                     stockInput.required = !isService;
+                }
+
+                stockMinimumField?.classList.toggle('hidden', isService);
+                if (stockMinimumInput) {
+                    stockMinimumInput.disabled = isService;
                 }
 
                 priceField?.classList.toggle('hidden', isRfq);

@@ -1,4 +1,4 @@
-@php($status = $product->statusStok($threshold))
+@php($status = $product->statusStok())
 <p class="flex items-center gap-2">
     <span @class(['text-2xl font-black tabular-nums', 'text-red-700' => $status !== 'aman', 'text-[#0b1f3a]' => $status === 'aman'])>{{ number_format((int) $product->stok, 0, ',', '.') }}</span>
     @if ($status === 'habis')
