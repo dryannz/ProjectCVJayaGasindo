@@ -22,6 +22,7 @@
         'Pengaturan' => [
             ['label' => 'Profil Saya', 'route' => 'akun.show', 'match' => 'akun.*'],
             ['label' => 'Akun Petugas', 'route' => 'admin.petugas.index', 'match' => 'admin.petugas.*'],
+            ['label' => 'Pengaturan WhatsApp', 'route' => 'admin.pengaturan-whatsapp.edit', 'match' => 'admin.pengaturan-whatsapp.*'],
         ],
     ];
     $grupAktif = collect($navGrup)->search(

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreRfqRequest;
 use App\Models\BarangJasa;
 use App\Models\Kategori;
 use App\Models\Lead;
+use App\Models\Pengaturan;
 use App\Support\FotoProduk;
 use App\Support\FotoTangki;
 use App\Support\RfqCart;
@@ -118,7 +119,7 @@ class RfqController extends Controller
                 ]);
             }
 
-            $lead->update(['pesan_whatsapp' => $this->susunPesan($lead->load('items'))]);
+            $lead->update(['pesan_whatsapp' => $lead->load('items')->susunPesanRfq(Pengaturan::nilai(Pengaturan::TEMPLATE_RFQ))]);
 
             return $lead;
         };
@@ -204,46 +205,5 @@ class RfqController extends Controller
             $tipe->first() === 'jasa' => 'jasa',
             default => 'produk',
         };
-    }
-
-    private function susunPesan(Lead $lead): string
-    {
-        $baris = [
-            sprintf('Halo %s, saya ingin meminta penawaran (RFQ).', config('perusahaan.nama')),
-            '',
-            "No. permintaan: {$lead->kode}",
-            "Nama: {$lead->nama}",
-        ];
-
-        if ($lead->perusahaan) {
-            $baris[] = "Perusahaan: {$lead->perusahaan}";
-        }
-
-        $baris[] = "No. HP/WA: {$lead->telepon}";
-
-        if ($lead->email) {
-            $baris[] = "Email: {$lead->email}";
-        }
-
-        if ($lead->alamat) {
-            $baris[] = "Alamat/lokasi: {$lead->alamat}";
-        }
-
-        $baris[] = '';
-        $baris[] = 'Daftar permintaan:';
-
-        foreach ($lead->items as $nomor => $item) {
-            $baris[] = $item->barisPesanRfq($nomor + 1);
-        }
-
-        if ($lead->catatan) {
-            $baris[] = '';
-            $baris[] = "Catatan: {$lead->catatan}";
-        }
-
-        $baris[] = '';
-        $baris[] = 'Mohon informasi penawaran harga dan ketersediaannya. Terima kasih.';
-
-        return implode("\n", $baris);
     }
 }

@@ -137,6 +137,19 @@ document.addEventListener('change', (event) => {
     event.target.reportValidity();
 });
 
+// Pengaturan WhatsApp: pratinjau mengikuti template yang sedang diketik, diisi data contoh.
+document.addEventListener('input', (event) => {
+    if (!(event.target instanceof HTMLTextAreaElement) || !event.target.matches('[data-template-rfq]')) {
+        return;
+    }
+
+    const preview = document.querySelector('[data-pratinjau-rfq]');
+    const contoh = JSON.parse(preview.dataset.contoh);
+    const pesan = event.target.value.replace(/\{\w+\}/g, (variabel) => contoh[variabel] ?? variabel);
+
+    preview.textContent = pesan.trim() === '' ? preview.dataset.kosong : pesan;
+});
+
 // Popup stok masuk dan koreksi pada halaman stok dan kartu stok.
 const formatAngka = new Intl.NumberFormat('id-ID');
 

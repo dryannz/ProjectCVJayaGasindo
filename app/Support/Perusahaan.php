@@ -2,15 +2,16 @@
 
 namespace App\Support;
 
+use App\Models\Pengaturan;
 use App\Services\Pdf\PdfFormatter;
 
-/** Membaca data perusahaan dari config/perusahaan.php untuk halaman web. */
+/** Membaca data perusahaan untuk halaman web; nomor WhatsApp mengikuti pengaturan admin. */
 class Perusahaan
 {
     /** Null bila belum diisi, agar barisnya bisa disembunyikan. */
     public static function isi(string $kunci): ?string
     {
-        $nilai = trim((string) config('perusahaan.'.$kunci));
+        $nilai = trim((string) ($kunci === Pengaturan::WHATSAPP ? Pengaturan::nilai($kunci) : config('perusahaan.'.$kunci)));
 
         return $nilai === '' || PdfFormatter::isPlaceholder($nilai) ? null : $nilai;
     }

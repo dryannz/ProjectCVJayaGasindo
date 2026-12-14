@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\WhatsApp;
 use Database\Factories\BarangJasaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -160,23 +161,11 @@ class BarangJasa extends Model
 
     public function getTautanPenawaranAttribute(): string
     {
-        $whatsapp = preg_replace('/[^0-9]/', '', (string) config('perusahaan.whatsapp'));
-
-        if ($whatsapp === '') {
-            return route('contact');
-        }
-
-        if (str_starts_with($whatsapp, '0')) {
-            $whatsapp = '62'.substr($whatsapp, 1);
-        }
-
-        $message = urlencode(sprintf(
+        return WhatsApp::urlPerusahaan(sprintf(
             'Halo %s, saya ingin meminta penawaran untuk %s (Kode: %s).',
             config('perusahaan.nama'),
             $this->nama_barang,
             $this->idbarangjasa,
-        ));
-
-        return "https://wa.me/{$whatsapp}?text={$message}";
+        )) ?? route('contact');
     }
 }

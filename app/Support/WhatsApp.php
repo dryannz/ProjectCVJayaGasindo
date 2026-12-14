@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Pengaturan;
+
 class WhatsApp
 {
     /** Ubah nomor lokal (08xx) atau internasional menjadi format wa.me tanpa tanda baca. */
@@ -34,6 +36,6 @@ class WhatsApp
 
     public static function urlPerusahaan(string $pesan): ?string
     {
-        return self::url(config('perusahaan.whatsapp'), $pesan);
+        return self::url(Pengaturan::nilai(Pengaturan::WHATSAPP), $pesan);
     }
 }

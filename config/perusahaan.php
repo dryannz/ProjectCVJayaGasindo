@@ -6,6 +6,8 @@ return [
     'nama' => env('PERUSAHAAN_NAMA', 'CV. Mandiri Jaya Gasindo Engineering'),
     'singkatan' => env('PERUSAHAAN_SINGKATAN', 'MJGE'),
     'whatsapp' => env('PERUSAHAAN_WHATSAPP', '082213232393'),
+    // Nomor WhatsApp dan template ini hanya nilai awal; admin menggantinya di menu Pengaturan WhatsApp.
+    'template_rfq' => "Halo Admin MJG, saya {nama} dari {perusahaan}. Saya ingin mengajukan penawaran untuk:\n{daftar_item}\nAlamat/lokasi: {alamat}\nCatatan: {catatan}\nEmail: {email}\nMohon dihubungi di {no_hp}. (No. permintaan: {kode})",
     'telepon' => env('PERUSAHAAN_TELEPON', '[ISI: Telepon perusahaan]'),
     'email' => env('PERUSAHAAN_EMAIL', 'cvmjgengineering@gmail.com'),
     'alamat' => env('PERUSAHAAN_ALAMAT', 'Graha Prima Blok ID No. 539 RT 01 RW 09, Satria Jaya, Tambun Utara, Kab. Bekasi, Jawa Barat 17510'),

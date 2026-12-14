@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LeadController;
+use App\Http\Controllers\Admin\PengaturanWhatsAppController;
 use App\Http\Controllers\Admin\PetugasController;
 use App\Http\Controllers\Admin\PoController;
 use App\Http\Controllers\Admin\QuotationController;
@@ -145,6 +146,9 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::get('/stok', [StokController::class, 'index'])->name('stok.index');
     Route::post('/stok/penyesuaian', [StokController::class, 'adjust'])->name('stok.adjust');
     Route::get('/stok/{barangJasa}', [StokController::class, 'show'])->name('stok.show');
+
+    Route::get('/pengaturan/whatsapp', [PengaturanWhatsAppController::class, 'edit'])->name('pengaturan-whatsapp.edit');
+    Route::put('/pengaturan/whatsapp', [PengaturanWhatsAppController::class, 'update'])->name('pengaturan-whatsapp.update');
 
     Route::get('/petugas', [PetugasController::class, 'index'])->name('petugas.index');
     Route::get('/petugas/create', [PetugasController::class, 'create'])->name('petugas.create');

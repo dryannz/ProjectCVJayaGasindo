@@ -93,6 +93,60 @@ class Lead extends Model
         return self::JENIS[$this->jenis] ?? ucfirst($this->jenis);
     }
 
+    /**
+     * Isi template pesan WhatsApp untuk permintaan ini. Baris yang semua variabelnya kosong dibuang
+     * beserta labelnya. Satu kali ganti, jadi isian pemohon tidak ikut ditafsirkan.
+     */
+    public function susunPesanRfq(string $template): string
+    {
+        $variabel = $this->variabelPesanRfq();
+
+        return collect(explode("\n", $template))
+            ->reject(function (string $baris) use ($variabel): bool {
+                $dipakai = array_filter($variabel, fn (string $nama): bool => str_contains($baris, $nama), ARRAY_FILTER_USE_KEY);
+
+                return $dipakai !== [] && implode('', $dipakai) === '';
+            })
+            ->map(fn (string $baris): string => strtr($baris, $variabel))
+            ->implode("\n");
+    }
+
+    /** @return array<string, string> Variabel template => isinya untuk permintaan ini. */
+    public function variabelPesanRfq(): array
+    {
+        return [
+            '{nama}' => (string) $this->nama,
+            '{perusahaan}' => (string) $this->perusahaan,
+            '{no_hp}' => (string) $this->telepon,
+            '{email}' => (string) $this->email,
+            '{alamat}' => (string) $this->alamat,
+            '{catatan}' => (string) $this->catatan,
+            '{kode}' => (string) $this->kode,
+            '{daftar_item}' => $this->items->values()
+                ->map(fn (LeadItem $item, int $nomor): string => $item->barisPesanRfq($nomor + 1))
+                ->implode("\n"),
+        ];
+    }
+
+    /** Permintaan karangan yang tidak disimpan, untuk pratinjau di Pengaturan WhatsApp. */
+    public static function contohPesanRfq(): self
+    {
+        $contoh = new self([
+            'kode' => 'RFQ-20260101-0001',
+            'nama' => 'Nama Pemohon',
+            'perusahaan' => 'PT Contoh',
+            'telepon' => '081200000000',
+            'email' => 'pemohon@contoh.test',
+            'alamat' => 'Jalan Contoh 1, Bekasi',
+            'catatan' => 'Mohon dikirim minggu depan',
+        ]);
+
+        return $contoh->setRelation('items', collect([
+            new LeadItem(['nama_barang' => 'Oksigen', 'tipe' => 'produk', 'ukuran' => '6m3', 'qty' => 4, 'satuan_qty' => 'tabung', 'purity' => '99,5%']),
+            new LeadItem(['nama_barang' => 'Reparasi Tangki', 'tipe' => 'jasa', 'qty' => 1, 'metode_penyerahan' => LeadItem::METODE_ANTAR, 'keluhan' => 'Bocor di katup']),
+        ]));
+    }
+
     /** Teks awal catatan quotation: barang yang membawa isian khusus dari pemohon. */
     public function catatanIsianKhusus(): ?string
     {
