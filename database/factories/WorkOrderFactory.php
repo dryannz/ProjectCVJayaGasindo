@@ -25,6 +25,7 @@ class WorkOrderFactory extends Factory
             'lokasi_pekerjaan' => fake()->address(),
             'uraian_pekerjaan' => fake()->sentence(),
             'keluhan_tangki' => null,
+            'jadwal' => null,
             'idpetugas' => null,
             'status' => WorkOrder::STATUS_MENUNGGU,
             'tanggal_mulai' => null,

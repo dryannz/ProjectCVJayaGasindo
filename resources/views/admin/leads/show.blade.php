@@ -71,9 +71,10 @@
                                     <td class="px-6 py-4">
                                         <p class="font-bold text-[#0b1f3a]">{{ $item->nama_barang }}</p>
                                         <p class="mt-1 text-xs text-slate-500">{{ $item->idbarangjasa }} &middot; {{ $item->tipe === 'jasa' ? 'Jasa' : 'Produk fisik' }}@if ($item->ukuran && $item->ukuran !== '-') &middot; {{ $item->ukuran }}@endif</p>
+                                        @include('admin.leads._isian-item', ['item' => $item, 'lead' => $lead])
                                     </td>
                                     <td class="px-6 py-4 text-slate-600">{{ $item->label_harga ?: '-' }}</td>
-                                    <td class="px-6 py-4 text-right font-bold text-slate-900">{{ number_format($item->qty) }} {{ $item->unit && $item->unit !== '-' ? $item->unit : '' }}</td>
+                                    <td class="px-6 py-4 text-right font-bold text-slate-900">{{ number_format($item->qty) }} {{ $item->satuan_qty ?: ($item->unit && $item->unit !== '-' ? $item->unit : '') }}</td>
                                 </tr>
                                 @endforeach
                             </tbody>

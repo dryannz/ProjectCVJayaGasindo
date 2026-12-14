@@ -15,6 +15,7 @@
             'keteranganTanggal' => match (true) {
                 $workOrder->tanggal_selesai !== null => 'Selesai '.$workOrder->tanggal_selesai->locale('id')->translatedFormat('d M Y'),
                 $workOrder->tanggal_mulai !== null => 'Mulai '.$workOrder->tanggal_mulai->locale('id')->translatedFormat('d M Y'),
+                $workOrder->jadwal !== null => 'Jadwal '.$workOrder->jadwal->locale('id')->translatedFormat('d M Y'),
                 default => null,
             },
             'nilai' => $workOrder->petugas?->namapetugas ?? 'Belum ditugaskan',

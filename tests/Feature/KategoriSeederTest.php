@@ -17,10 +17,10 @@ class KategoriSeederTest extends TestCase
         $this->seed(KategoriSeeder::class);
 
         $this->assertSame([
-            ['Gas Industri', 'gas-industri', 1],
-            ['Gas Media', 'gas-media', 2],
-            ['Jasa Instalasi', 'jasa-instalasi', 3],
-            ['Jasa Reparasi dan Perawatan', 'jasa-reparasi-dan-perawatan', 4],
-        ], Kategori::query()->orderBy('urutan')->get()->map(fn (Kategori $kategori): array => [$kategori->nama, $kategori->slug, $kategori->urutan])->all());
+            ['Gas Industri', 'gas-industri', 1, 'gas'],
+            ['Gas Media', 'gas-media', 2, 'gas'],
+            ['Jasa Instalasi', 'jasa-instalasi', 3, 'instalasi'],
+            ['Jasa Reparasi dan Perawatan', 'jasa-reparasi-dan-perawatan', 4, 'reparasi'],
+        ], Kategori::query()->orderBy('urutan')->get()->map(fn (Kategori $kategori): array => [$kategori->nama, $kategori->slug, $kategori->urutan, $kategori->jenis_rfq])->all());
     }
 }

@@ -40,6 +40,7 @@
         <div class="syarat-judul">Teknisi dan jadwal :</div>
         <table class="rincian">
             <tr><td class="label">Teknisi</td><td class="titik">:</td><td>{{ $workOrder->petugas?->namapetugas ?: 'Belum ditugaskan' }}</td></tr>
+            <tr><td class="label">Jadwal</td><td class="titik">:</td><td>{{ $format::date($workOrder->jadwal) }}</td></tr>
             <tr><td class="label">Mulai</td><td class="titik">:</td><td>{{ $format::date($workOrder->tanggal_mulai) }}</td></tr>
             <tr><td class="label">Selesai</td><td class="titik">:</td><td>{{ $format::date($workOrder->tanggal_selesai) }}</td></tr>
             <tr><td class="label">BAST</td><td class="titik">:</td><td>{{ $format::date($workOrder->tanggal_bast) }}</td></tr>

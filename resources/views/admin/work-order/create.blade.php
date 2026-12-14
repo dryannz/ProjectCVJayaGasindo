@@ -19,6 +19,21 @@
             </div>
         @endif
 
+        @if ($dariRfq !== null)
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="rfq-title">
+                <h2 id="rfq-title" class="text-xl font-black text-[#0b1f3a]">Isian RFQ dari pemohon</h2>
+                <p class="mt-1 text-sm leading-6 text-slate-600">Sudah disalin ke data pekerjaan di bawah. Hapus bagian milik item yang tidak ikut di Work Order ini.</p>
+                <ul class="mt-3 divide-y divide-slate-100">
+                    @foreach ($dariRfq['items'] as $item)
+                        <li class="py-3 text-sm">
+                            <p class="font-bold text-[#0b1f3a]">{{ $item->nama_barang }}</p>
+                            @include('admin.leads._isian-item', ['item' => $item, 'lead' => $dariRfq['lead']])
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         @include('admin.work-order._form')
     </div>
 @endsection

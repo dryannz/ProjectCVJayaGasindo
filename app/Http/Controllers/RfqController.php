@@ -4,14 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreRfqRequest;
 use App\Models\BarangJasa;
+use App\Models\Kategori;
 use App\Models\Lead;
+use App\Support\FotoProduk;
+use App\Support\FotoTangki;
 use App\Support\RfqCart;
 use App\Support\WhatsApp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class RfqController extends Controller
 {
@@ -22,6 +29,7 @@ class RfqController extends Controller
         return view('pages.rfq.index', [
             'items' => $items,
             'adaJasa' => $items->contains(fn (array $item): bool => $item['produk']->tipe === 'jasa'),
+            'butuhLokasi' => $this->butuhLokasi($items),
         ]);
     }
 
@@ -71,16 +79,17 @@ class RfqController extends Controller
             return to_route('rfq.index')->withErrors(['keranjang' => 'Keranjang RFQ masih kosong. Pilih produk atau jasa dari katalog terlebih dahulu.']);
         }
 
-        $adaJasa = $items->contains(fn (array $item): bool => $item['produk']->tipe === 'jasa');
-
-        // Permintaan jasa butuh lokasi pekerjaan; produk fisik boleh menyusul lewat WhatsApp.
-        if ($adaJasa && blank($request->input('alamat'))) {
+        if ($this->butuhLokasi($items) && blank($request->input('alamat'))) {
             return back()->withInput()->withErrors(['alamat' => 'Alamat atau lokasi pekerjaan wajib diisi untuk permintaan jasa.']);
         }
 
-        $data = $request->safe()->except(['website', 'qty']);
+        $data = $request->safe()->except(['website', 'qty', 'items']);
+        $isian = $request->validated('items', []);
+        // Semua foto dikonversi dulu: berkas rusak ditolak sebelum ada yang tersimpan.
+        $foto = $this->konversiFoto($isian);
+        $fotoTersimpan = [];
 
-        $lead = DB::transaction(function () use ($data, $items, $request): Lead {
+        $simpan = function () use ($data, $items, $request, $isian, $foto, &$fotoTersimpan): Lead {
             $lead = Lead::create([
                 ...$data,
                 'kode' => Lead::buatKode(),
@@ -101,13 +110,26 @@ class RfqController extends Controller
                     'unit' => $produk->unit,
                     'label_harga' => $produk->label_harga,
                     'qty' => $item['qty'],
+                    // Hanya kunci yang lolos aturan jenis barang ini yang ada di $isian.
+                    ...Arr::except($isian[$produk->idbarangjasa] ?? [], 'foto_tangki'),
+                    'foto_tangki' => isset($foto[$produk->idbarangjasa])
+                        ? $fotoTersimpan[] = FotoTangki::simpan($foto[$produk->idbarangjasa])
+                        : null,
                 ]);
             }
 
             $lead->update(['pesan_whatsapp' => $this->susunPesan($lead->load('items'))]);
 
             return $lead;
-        });
+        };
+
+        try {
+            $lead = DB::transaction($simpan);
+        } catch (Throwable $galat) {
+            FotoTangki::hapus($fotoTersimpan);
+
+            throw $galat;
+        }
 
         $cart->clear();
 
@@ -132,6 +154,36 @@ class RfqController extends Controller
         $request->session()->keep('rfq_lead');
 
         return view('pages.rfq.terkirim', ['kode' => $kode]);
+    }
+
+    /**
+     * Instalasi dan reparasi punya kolom alamat sendiri; jasa lain masih butuh lokasi pekerjaan.
+     *
+     * @param  Collection<int, array{produk: BarangJasa, qty: int}>  $items
+     */
+    private function butuhLokasi(Collection $items): bool
+    {
+        return $items->contains(fn (array $item): bool => $item['produk']->tipe === 'jasa'
+            && ! in_array($item['produk']->jenisRfq(), [Kategori::JENIS_INSTALASI, Kategori::JENIS_REPARASI], true));
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $isian
+     * @return array<string, string> Isi WebP per kode barang.
+     *
+     * @throws ValidationException
+     */
+    private function konversiFoto(array $isian): array
+    {
+        $foto = [];
+
+        foreach ($isian as $id => $satu) {
+            if (($satu['foto_tangki'] ?? null) instanceof UploadedFile) {
+                $foto[$id] = FotoProduk::keWebp($satu['foto_tangki'], "items.{$id}.foto_tangki");
+            }
+        }
+
+        return $foto;
     }
 
     /** @param array<string, int|string> $jumlah */
@@ -181,7 +233,7 @@ class RfqController extends Controller
         $baris[] = 'Daftar permintaan:';
 
         foreach ($lead->items as $nomor => $item) {
-            $baris[] = $item->barisPesan($nomor + 1);
+            $baris[] = $item->barisPesanRfq($nomor + 1);
         }
 
         if ($lead->catatan) {

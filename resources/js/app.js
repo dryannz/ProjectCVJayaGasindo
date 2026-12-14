@@ -70,6 +70,73 @@ document.addEventListener('keydown', (event) => {
     event.target.closest('li')?.querySelector('[data-ubah-jumlah]')?.click();
 });
 
+// Pesan validasi browser berbahasa Indonesia, apa pun bahasa browsernya.
+document.addEventListener('invalid', (event) => {
+    const field = event.target;
+
+    if (field.validity.customError) {
+        return;
+    }
+
+    const pesan = field.validity.valueMissing ? field.dataset.wajib : field.dataset.salah;
+
+    if (pesan) {
+        field.setCustomValidity(pesan);
+    }
+}, true);
+
+const hapusPesanValidasi = (event) => event.target.setCustomValidity?.('');
+
+document.addEventListener('input', hapusPesanValidasi);
+document.addEventListener('change', (event) => {
+    hapusPesanValidasi(event);
+
+    // Radio satu grup berbagi status wajib, jadi pesan di pilihan lain ikut dibersihkan.
+    if (event.target instanceof HTMLInputElement && event.target.type === 'radio') {
+        document.querySelectorAll(`input[name="${CSS.escape(event.target.name)}"]`).forEach((radio) => radio.setCustomValidity(''));
+    }
+});
+
+// Keranjang RFQ: alamat penjemputan hanya diminta untuk metode Jemput.
+document.addEventListener('change', (event) => {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.matches('[data-metode]')) {
+        return;
+    }
+
+    const kotak = document.getElementById(event.target.dataset.metode);
+    const jemput = event.target.value === 'jemput';
+
+    kotak.hidden = !jemput;
+    kotak.querySelector('textarea').required = jemput;
+});
+
+// Foto tangki yang terlalu besar ditahan sebelum diunggah; server PHP menolak kiriman
+// yang melewati batasnya tanpa bisa menampilkan pesan di kolom.
+document.addEventListener('change', (event) => {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.matches('[data-foto-tangki]')) {
+        return;
+    }
+
+    const semua = [...document.querySelectorAll('[data-foto-tangki]')];
+    const total = semua.reduce((jumlah, input) => jumlah + (input.files[0]?.size ?? 0), 0);
+
+    semua.forEach((input) => {
+        const ukuran = input.files[0]?.size ?? 0;
+        const maksTotal = Number(input.dataset.maksTotal);
+        let pesan = '';
+
+        if (ukuran > Number(input.dataset.maksByte)) {
+            pesan = 'Ukuran foto tangki paling besar 2 MB.';
+        } else if (ukuran > 0 && maksTotal > 0 && total > maksTotal) {
+            pesan = `Total semua foto terlalu besar (paling banyak ${Math.floor(maksTotal / 1048576)} MB). Kecilkan atau lepas salah satu foto.`;
+        }
+
+        input.setCustomValidity(pesan);
+    });
+
+    event.target.reportValidity();
+});
+
 // Popup stok masuk dan koreksi pada halaman stok dan kartu stok.
 const formatAngka = new Intl.NumberFormat('id-ID');
 

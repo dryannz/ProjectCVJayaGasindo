@@ -46,6 +46,12 @@ class BarangJasa extends Model
         ];
     }
 
+    /** Jenis isian khusus yang diminta form RFQ, ditentukan oleh kategorinya. */
+    public function jenisRfq(): string
+    {
+        return $this->kategori?->jenis_rfq ?? Kategori::JENIS_UMUM;
+    }
+
     public function kategori(): BelongsTo
     {
         return $this->belongsTo(Kategori::class, 'kategori_id');

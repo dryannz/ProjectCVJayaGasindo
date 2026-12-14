@@ -31,6 +31,7 @@ class StoreWorkOrderRequest extends FormRequest
     {
         return [
             'tanggal_terbit' => ['required', 'date'],
+            'jadwal' => ['nullable', 'date', 'after_or_equal:tanggal_terbit'],
             'lokasi_pekerjaan' => ['required', 'string', 'max:255'],
             'uraian_pekerjaan' => ['required', 'string', 'max:5000'],
             'keluhan_tangki' => ['nullable', 'string', 'max:5000'],
@@ -45,6 +46,8 @@ class StoreWorkOrderRequest extends FormRequest
     {
         return [
             'tanggal_terbit.required' => 'Tanggal terbit wajib diisi.',
+            'jadwal.date' => 'Jadwal pelaksanaan bukan tanggal yang valid.',
+            'jadwal.after_or_equal' => 'Jadwal pelaksanaan tidak boleh sebelum tanggal terbit.',
             'lokasi_pekerjaan.required' => 'Lokasi pekerjaan wajib diisi.',
             'lokasi_pekerjaan.max' => 'Lokasi pekerjaan maksimal 255 karakter.',
             'uraian_pekerjaan.required' => 'Uraian pekerjaan wajib diisi.',

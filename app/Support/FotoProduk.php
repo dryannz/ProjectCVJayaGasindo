@@ -24,7 +24,7 @@ class FotoProduk
     private const MEMORI_KONVERSI = '256M';
 
     /** Ubah unggahan menjadi isi berkas WebP: diperkecil, ditegakkan, transparansi dipertahankan. */
-    public static function keWebp(UploadedFile $berkas): string
+    public static function keWebp(UploadedFile $berkas, string $kolom = 'gambar'): string
     {
         self::longgarkanMemori();
 
@@ -33,7 +33,7 @@ class FotoProduk
 
         if ($gambar === false) {
             throw ValidationException::withMessages([
-                'gambar' => 'Gambar tidak bisa dibaca. Simpan ulang fotonya, lalu unggah lagi.',
+                $kolom => 'Gambar tidak bisa dibaca. Simpan ulang fotonya, lalu unggah lagi.',
             ]);
         }
 
@@ -46,7 +46,7 @@ class FotoProduk
         $webp = (string) ob_get_clean();
 
         if (! $berhasil || $webp === '') {
-            throw new RuntimeException('Konversi foto produk ke WebP gagal.');
+            throw new RuntimeException('Konversi foto ke WebP gagal.');
         }
 
         return $webp;

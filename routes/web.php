@@ -65,6 +65,9 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
     Route::get('/leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
     Route::patch('/leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
+    Route::get('/leads/{lead}/foto-tangki/{berkas}', [LeadController::class, 'fotoTangki'])
+        ->where('berkas', '[A-Za-z0-9]{40}\.webp')
+        ->name('leads.foto-tangki');
 
     Route::get('/kategori', [KategoriController::class, 'index'])->name('kategori.index');
     Route::get('/kategori/create', [KategoriController::class, 'create'])->name('kategori.create');

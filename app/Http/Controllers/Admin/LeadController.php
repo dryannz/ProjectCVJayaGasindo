@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\Petugas;
+use App\Support\FotoTangki;
 use App\Support\WaktuBisnis;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeadController extends Controller
 {
@@ -59,6 +62,20 @@ class LeadController extends Controller
         $lead->load(['items', 'penanganan']);
 
         return view('admin.leads.show', ['lead' => $lead]);
+    }
+
+    /** Foto tangki ada di disk privat; hanya terbuka lewat lead pemiliknya. */
+    public function fotoTangki(Lead $lead, string $berkas): StreamedResponse
+    {
+        $path = FotoTangki::path($berkas);
+        $disk = Storage::disk(FotoTangki::DISK);
+
+        abort_unless($lead->items()->where('foto_tangki', $path)->exists() && $disk->exists($path), 404);
+
+        return $disk->response($path, "foto-tangki-{$lead->kode}.webp", [
+            'Content-Type' => 'image/webp',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function update(Request $request, Lead $lead): RedirectResponse

@@ -24,19 +24,24 @@
         // Salin item lead sebagai item awal; harga kosong kecuali produk fix.
         $barisAwal = $leadData->items->map(function ($item): array {
             $produk = $item->idbarangjasa !== null ? \App\Models\BarangJasa::find($item->idbarangjasa) : null;
-            $harga = $produk !== null ? \App\Support\QuotationService::hargaAwal($produk, null)['harga_satuan'] : null;
+            // Harga katalog berlaku per satuan katalog; satuan lain harus dihargai manual.
+            $satuanLain = $item->satuan_qty && strcasecmp($item->satuan_qty, (string) $item->unit) !== 0;
+            $harga = $produk !== null && ! $satuanLain ? \App\Support\QuotationService::hargaAwal($produk, null)['harga_satuan'] : null;
 
             return [
                 'idbarangjasa' => $item->idbarangjasa,
                 'nama_barang' => $item->nama_barang,
                 'tipe' => $item->tipe,
                 'ukuran' => $item->ukuran,
-                'unit' => $item->unit,
+                'unit' => $item->satuan_qty ?: $item->unit,
                 'qty' => (string) $item->qty,
                 'harga_satuan' => $harga !== null ? (string) $harga : '',
             ];
         })->values()->all();
     }
+
+    // Catatan ikut tercetak di quotation, jadi dibatasi di bawah 5000 karakter yang diterima server.
+    $catatanLead = ! $isEdit ? mb_substr((string) $leadData?->catatanIsianKhusus(), 0, 4500) : '';
 
     if ($barisAwal === []) {
         $barisAwal = [['idbarangjasa' => '', 'nama_barang' => '', 'tipe' => 'fisik', 'ukuran' => '', 'unit' => '', 'qty' => '1', 'harga_satuan' => '']];
@@ -192,7 +197,8 @@
             </div>
             <div class="sm:col-span-2">
                 <label for="catatan" class="text-sm font-bold text-[#0b1f3a]">Catatan</label>
-                <textarea id="catatan" name="catatan" rows="3" @disabled($isLocked) class="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 disabled:bg-slate-100">{{ old('catatan', $model?->catatan) }}</textarea>
+                <textarea id="catatan" name="catatan" rows="{{ $catatanLead !== '' ? 6 : 3 }}" @disabled($isLocked) @if ($catatanLead !== '') aria-describedby="catatan-bantuan" @endif class="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 disabled:bg-slate-100">{{ old('catatan', $model?->catatan ?? $catatanLead) }}</textarea>
+                @if ($catatanLead !== '')<p id="catatan-bantuan" class="mt-2 text-sm text-slate-500">Terisi dari isian pemohon. Catatan ikut tercetak di quotation, jadi periksa sebelum disimpan.</p>@endif
                 @error('catatan')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2">

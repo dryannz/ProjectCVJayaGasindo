@@ -22,6 +22,16 @@
                 <input id="urutan" name="urutan" value="{{ old('urutan', 0) }}" type="number" min="0" class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none transition focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
                 @error('urutan')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
+            <div>
+                <label for="jenis_rfq" class="text-sm font-bold text-[#0b1f3a]">Jenis isian RFQ</label>
+                <select id="jenis_rfq" name="jenis_rfq" aria-describedby="jenis_rfq-bantuan" class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 bg-white px-4 text-sm outline-none transition focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
+                    @foreach (\App\Models\Kategori::JENIS_RFQ as $kode => $label)
+                        <option value="{{ $kode }}" @selected(old('jenis_rfq', \App\Models\Kategori::JENIS_UMUM) === $kode)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <p id="jenis_rfq-bantuan" class="mt-2 text-sm text-slate-500">Menentukan isian tambahan yang diminta di keranjang RFQ untuk barang di kategori ini.</p>
+                @error('jenis_rfq')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
+            </div>
             <div class="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-6">
                 <a href="{{ route('admin.kategori.index') }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-5 text-sm font-bold text-[#0b1f3a] hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Batal</a>
                 <button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-red-600 px-5 text-sm font-bold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Simpan kategori</button>

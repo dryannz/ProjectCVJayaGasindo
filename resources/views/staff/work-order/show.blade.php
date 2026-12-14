@@ -15,7 +15,8 @@
             <a href="{{ route('teknisi.work-order.pdf', ['workOrder' => $workOrder, 'tampil' => 1]) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-lg bg-[#0b1f3a] px-4 text-sm font-bold text-white hover:bg-[#14345d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Lihat PDF</a>
         </div>
 
-        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Data pekerjaan">
+        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Data pekerjaan">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Jadwal pelaksanaan</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->jadwal?->translatedFormat('d F Y') ?? 'Belum dijadwalkan' }}</p></div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Tanggal terbit</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->tanggal_terbit?->translatedFormat('d F Y') }}</p></div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Lokasi pekerjaan</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->lokasi_pekerjaan }}</p></div>
             <div class="rounded-2xl border border-yellow-200 bg-yellow-50 p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-yellow-900">Qty item jasa</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->details->sum('qty') }}</p></div>

@@ -2,6 +2,8 @@
     $isEdit = isset($workOrder) && $workOrder !== null;
     $workOrder = $workOrder ?? null;
     $oldItems = old('items');
+    // Hanya halaman buat yang membawa isian RFQ; halaman ubah memakai nilai yang tersimpan.
+    $dariRfq ??= null;
 @endphp
 
 <form method="POST" action="{{ $isEdit ? route('admin.work-order.update', $workOrder) : route('admin.work-order.store', $po) }}" class="space-y-7">
@@ -22,18 +24,24 @@
                 @error('tanggal_terbit')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <div>
+                <label for="jadwal" class="text-sm font-bold text-[#0b1f3a]">Jadwal pelaksanaan <span class="font-normal text-slate-500">(opsional)</span></label>
+                <input id="jadwal" name="jadwal" type="date" value="{{ old('jadwal', $workOrder?->jadwal?->format('Y-m-d')) }}" class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
+                @error('jadwal')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
+            </div>
+            <div class="sm:col-span-2">
                 <label for="lokasi_pekerjaan" class="text-sm font-bold text-[#0b1f3a]">Lokasi pekerjaan</label>
-                <input id="lokasi_pekerjaan" name="lokasi_pekerjaan" value="{{ old('lokasi_pekerjaan', $workOrder?->lokasi_pekerjaan) }}" required maxlength="255" class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" placeholder="Lokasi pekerjaan customer">
+                <input id="lokasi_pekerjaan" name="lokasi_pekerjaan" value="{{ old('lokasi_pekerjaan', $workOrder?->lokasi_pekerjaan ?? ($dariRfq['lokasi'] ?? '')) }}" required maxlength="255" @if ($dariRfq['bantuanLokasi'] ?? null) aria-describedby="lokasi-bantuan" @endif class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" placeholder="Lokasi pekerjaan customer">
+                @if ($dariRfq['bantuanLokasi'] ?? null)<p id="lokasi-bantuan" class="mt-2 text-sm text-slate-500">{{ $dariRfq['bantuanLokasi'] }}</p>@endif
                 @error('lokasi_pekerjaan')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2">
                 <label for="uraian_pekerjaan" class="text-sm font-bold text-[#0b1f3a]">Uraian pekerjaan</label>
-                <textarea id="uraian_pekerjaan" name="uraian_pekerjaan" rows="4" required maxlength="5000" class="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" placeholder="Jelaskan pekerjaan yang perlu dilakukan">{{ old('uraian_pekerjaan', $workOrder?->uraian_pekerjaan) }}</textarea>
+                <textarea id="uraian_pekerjaan" name="uraian_pekerjaan" rows="4" required maxlength="5000" class="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" placeholder="Jelaskan pekerjaan yang perlu dilakukan">{{ old('uraian_pekerjaan', $workOrder?->uraian_pekerjaan ?? ($dariRfq['uraian'] ?? '')) }}</textarea>
                 @error('uraian_pekerjaan')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2">
                 <label for="keluhan_tangki" class="text-sm font-bold text-[#0b1f3a]">Keluhan tangki <span class="font-normal text-slate-500">(opsional)</span></label>
-                <textarea id="keluhan_tangki" name="keluhan_tangki" rows="3" maxlength="5000" class="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" placeholder="Catatan keluhan atau kondisi awal">{{ old('keluhan_tangki', $workOrder?->keluhan_tangki) }}</textarea>
+                <textarea id="keluhan_tangki" name="keluhan_tangki" rows="3" maxlength="5000" class="mt-2 block w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" placeholder="Catatan keluhan atau kondisi awal">{{ old('keluhan_tangki', $workOrder?->keluhan_tangki ?? ($dariRfq['keluhan'] ?? '')) }}</textarea>
                 @error('keluhan_tangki')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
         </div>

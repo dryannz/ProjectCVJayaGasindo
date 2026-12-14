@@ -30,7 +30,8 @@
                 <a href="{{ route('katalog.index') }}" class="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-yellow-400 px-5 text-sm font-black text-[#0b1f3a] hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400">Jelajahi katalog</a>
             </div>
         @else
-            @php($kotakSalah = collect($errors->keys())->first(fn (string $kunci): bool => str_starts_with($kunci, 'qty.')))
+            {{-- Kolom salah pertama di daftar item mendapat fokus setelah halaman dimuat ulang. --}}
+            @php($fokus = collect($errors->keys())->first(fn (string $kunci): bool => str_starts_with($kunci, 'qty.') || str_starts_with($kunci, 'items.')))
 
             {{-- Tombol pertama milik form-rfq: Enter di kolom data pemohon tetap berarti Kirim, bukan Ubah. --}}
             <button type="submit" form="form-rfq" hidden tabindex="-1">Kirim permintaan via WhatsApp</button>
@@ -63,10 +64,10 @@
                                     <div>
                                         <div class="flex items-end gap-2">
                                             <div>
-                                                <label for="qty-{{ $produk->idbarangjasa }}" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Jumlah{{ $produk->unit && $produk->unit !== '-' ? ' ('.$produk->unit.')' : '' }}</label>
-                                                <input id="qty-{{ $produk->idbarangjasa }}" name="qty[{{ $produk->idbarangjasa }}]" form="form-rfq" type="number" inputmode="numeric" min="1" max="9999" value="{{ old($kunci, $item['qty']) }}" data-jumlah-rfq @if ($kotakSalah === $kunci) autofocus @endif @error($kunci) aria-invalid="true" aria-describedby="qty-{{ $produk->idbarangjasa }}-error" @enderror class="mt-1 block min-h-11 w-28 rounded-lg border bg-white px-3 text-sm font-bold outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has($kunci) ? 'border-red-500' : 'border-slate-300' }}">
+                                                <label for="qty-{{ $produk->idbarangjasa }}" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Jumlah{{ $produk->jenisRfq() !== \App\Models\Kategori::JENIS_GAS && $produk->unit && $produk->unit !== '-' ? ' ('.$produk->unit.')' : '' }}</label>
+                                                <input id="qty-{{ $produk->idbarangjasa }}" name="qty[{{ $produk->idbarangjasa }}]" form="form-rfq" type="number" inputmode="numeric" min="1" max="9999" required data-wajib="Jumlah wajib diisi." value="{{ old($kunci, $item['qty']) }}" data-jumlah-rfq @if ($fokus === $kunci) autofocus @endif @error($kunci) aria-invalid="true" aria-describedby="qty-{{ $produk->idbarangjasa }}-error" @enderror class="mt-1 block min-h-11 w-28 rounded-lg border bg-white px-3 text-sm font-bold outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has($kunci) ? 'border-red-500' : 'border-slate-300' }}">
                                             </div>
-                                            <button type="submit" form="form-rfq" formaction="{{ route('rfq.update', ['barangJasa' => $produk]) }}" name="_method" value="PATCH" data-ubah-jumlah aria-label="Ubah jumlah {{ $produk->nama_barang }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 text-sm font-bold text-[#0b1f3a] hover:border-[#0b1f3a] active:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Ubah</button>
+                                            <button type="submit" form="form-rfq" formaction="{{ route('rfq.update', ['barangJasa' => $produk]) }}" name="_method" value="PATCH" formnovalidate data-ubah-jumlah aria-label="Ubah jumlah {{ $produk->nama_barang }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 text-sm font-bold text-[#0b1f3a] hover:border-[#0b1f3a] active:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Ubah</button>
                                             <form method="POST" action="{{ route('rfq.remove', ['barangJasa' => $produk]) }}">
                                                 @csrf
                                                 @method('DELETE')
@@ -76,12 +77,16 @@
                                         @error($kunci)<p id="qty-{{ $produk->idbarangjasa }}-error" class="mt-2 max-w-64 text-xs font-semibold text-red-700" role="alert">{{ $message }}</p>@enderror
                                     </div>
                                 </div>
+
+                                @if ($produk->jenisRfq() !== \App\Models\Kategori::JENIS_UMUM)
+                                    @include('pages.rfq._isian-item')
+                                @endif
                             </li>
                         @endforeach
                     </ul>
                 </div>
 
-                <form id="form-rfq" method="POST" action="{{ route('rfq.store') }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-28" novalidate>
+                <form id="form-rfq" method="POST" action="{{ route('rfq.store') }}" enctype="multipart/form-data" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-28">
                     @csrf
                     <p class="text-xs font-bold uppercase tracking-[0.16em] text-red-600">Data pemohon</p>
                     <h2 class="mt-2 text-2xl font-black text-[#0b1f3a]">Kirim permintaan</h2>
@@ -93,27 +98,27 @@
                     <div class="mt-5 space-y-4">
                         <div>
                             <label for="nama" class="block text-sm font-bold text-[#0b1f3a]">Nama <span class="text-red-600" aria-hidden="true">*</span></label>
-                            <input id="nama" name="nama" value="{{ old('nama') }}" required autocomplete="name" @error('nama') aria-invalid="true" aria-describedby="nama-error" @enderror class="mt-1 block min-h-11 w-full rounded-lg border px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has('nama') ? 'border-red-500' : 'border-slate-300' }}">
+                            <input id="nama" name="nama" value="{{ old('nama') }}" required data-wajib="Nama wajib diisi." autocomplete="name" @error('nama') aria-invalid="true" aria-describedby="nama-error" @enderror class="mt-1 block min-h-11 w-full rounded-lg border px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has('nama') ? 'border-red-500' : 'border-slate-300' }}">
                             @error('nama')<p id="nama-error" class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label for="perusahaan" class="block text-sm font-bold text-[#0b1f3a]">Perusahaan <span class="font-normal text-slate-500">(opsional)</span></label>
-                            <input id="perusahaan" name="perusahaan" value="{{ old('perusahaan') }}" autocomplete="organization" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
-                            @error('perusahaan')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                            <label for="perusahaan" class="block text-sm font-bold text-[#0b1f3a]">Perusahaan <span class="text-red-600" aria-hidden="true">*</span></label>
+                            <input id="perusahaan" name="perusahaan" value="{{ old('perusahaan') }}" required data-wajib="Nama perusahaan wajib diisi." autocomplete="organization" @error('perusahaan') aria-invalid="true" aria-describedby="perusahaan-error" @enderror class="mt-1 block min-h-11 w-full rounded-lg border px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has('perusahaan') ? 'border-red-500' : 'border-slate-300' }}">
+                            @error('perusahaan')<p id="perusahaan-error" class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="telepon" class="block text-sm font-bold text-[#0b1f3a]">No. WhatsApp / HP <span class="text-red-600" aria-hidden="true">*</span></label>
-                            <input id="telepon" name="telepon" type="tel" inputmode="tel" value="{{ old('telepon') }}" required autocomplete="tel" placeholder="0812xxxxxxxx" @error('telepon') aria-invalid="true" aria-describedby="telepon-error" @enderror class="mt-1 block min-h-11 w-full rounded-lg border px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has('telepon') ? 'border-red-500' : 'border-slate-300' }}">
+                            <input id="telepon" name="telepon" type="tel" inputmode="tel" value="{{ old('telepon') }}" required data-wajib="Nomor WhatsApp atau telepon wajib diisi." autocomplete="tel" placeholder="0812xxxxxxxx" @error('telepon') aria-invalid="true" aria-describedby="telepon-error" @enderror class="mt-1 block min-h-11 w-full rounded-lg border px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has('telepon') ? 'border-red-500' : 'border-slate-300' }}">
                             @error('telepon')<p id="telepon-error" class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="email" class="block text-sm font-bold text-[#0b1f3a]">Email <span class="font-normal text-slate-500">(opsional)</span></label>
-                            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror class="mt-1 block min-h-11 w-full rounded-lg border px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has('email') ? 'border-red-500' : 'border-slate-300' }}">
+                            <input id="email" name="email" type="email" value="{{ old('email') }}" data-salah="Format email belum benar." autocomplete="email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror class="mt-1 block min-h-11 w-full rounded-lg border px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has('email') ? 'border-red-500' : 'border-slate-300' }}">
                             @error('email')<p id="email-error" class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label for="alamat" class="block text-sm font-bold text-[#0b1f3a]">{{ $adaJasa ? 'Lokasi pekerjaan' : 'Alamat pengiriman' }} @if ($adaJasa)<span class="text-red-600" aria-hidden="true">*</span>@else<span class="font-normal text-slate-500">(opsional)</span>@endif</label>
-                            <textarea id="alamat" name="alamat" rows="3" @if ($adaJasa) required @endif @error('alamat') aria-invalid="true" aria-describedby="alamat-error" @enderror class="mt-1 block w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has('alamat') ? 'border-red-500' : 'border-slate-300' }}">{{ old('alamat') }}</textarea>
+                            <label for="alamat" class="block text-sm font-bold text-[#0b1f3a]">{{ $butuhLokasi ? 'Lokasi pekerjaan' : ($adaJasa ? 'Alamat' : 'Alamat pengiriman') }} @if ($butuhLokasi)<span class="text-red-600" aria-hidden="true">*</span>@else<span class="font-normal text-slate-500">(opsional)</span>@endif</label>
+                            <textarea id="alamat" name="alamat" rows="3" @if ($butuhLokasi) required data-wajib="Alamat atau lokasi pekerjaan wajib diisi untuk permintaan jasa." @endif @error('alamat') aria-invalid="true" aria-describedby="alamat-error" @enderror class="mt-1 block w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has('alamat') ? 'border-red-500' : 'border-slate-300' }}">{{ old('alamat') }}</textarea>
                             @error('alamat')<p id="alamat-error" class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                         </div>
                         <div>

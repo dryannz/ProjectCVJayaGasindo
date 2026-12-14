@@ -25,7 +25,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Customer</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->customer?->nama_pt ?? '-' }}</p><p class="mt-1 text-xs text-slate-500">{{ $workOrder->idcust }}</p></div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Tanggal terbit</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->tanggal_terbit?->translatedFormat('d F Y') }}</p></div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Lokasi</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->lokasi_pekerjaan }}</p></div>
-            <div class="rounded-2xl border border-yellow-200 bg-yellow-50 p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-yellow-900">Teknisi</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->petugas?->namapetugas ?? 'Belum ditugaskan' }}</p></div>
+            <div class="rounded-2xl border border-yellow-200 bg-yellow-50 p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-[0.12em] text-yellow-900">Teknisi</p><p class="mt-3 font-black text-[#0b1f3a]">{{ $workOrder->petugas?->namapetugas ?? 'Belum ditugaskan' }}</p><p class="mt-1 text-sm text-slate-700">{{ $workOrder->jadwal ? 'Jadwal '.$workOrder->jadwal->translatedFormat('d F Y') : 'Belum dijadwalkan' }}</p></div>
         </section>
 
         <section class="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(20rem,0.8fr)]">

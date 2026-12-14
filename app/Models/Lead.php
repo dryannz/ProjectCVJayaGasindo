@@ -93,6 +93,18 @@ class Lead extends Model
         return self::JENIS[$this->jenis] ?? ucfirst($this->jenis);
     }
 
+    /** Teks awal catatan quotation: barang yang membawa isian khusus dari pemohon. */
+    public function catatanIsianKhusus(): ?string
+    {
+        $baris = $this->items->values()
+            ->map(fn (LeadItem $item, int $nomor): ?string => $item->satuan_qty || $item->isianKhusus() !== []
+                ? $item->barisPesanRfq($nomor + 1, sebutFoto: false)
+                : null)
+            ->filter();
+
+        return $baris->isEmpty() ? null : $baris->prepend('Rincian permintaan:')->implode("\n");
+    }
+
     /** Tautan WhatsApp ke customer, untuk tindak lanjut oleh sales. */
     public function getTautanHubungiAttribute(): ?string
     {

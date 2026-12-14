@@ -55,11 +55,13 @@ class WorkOrderController extends Controller
     public function create(Po $po): View
     {
         abort_unless($po->canCreateWorkOrder(), 404);
-        $po->load(['customer', 'details.barangJasa', 'workOrders.details']);
+        $po->load(['customer', 'details.barangJasa', 'workOrders.details', 'quotation.lead']);
+        $items = $this->workOrderItems($po);
 
         return view('admin.work-order.create', [
             'po' => $po,
-            'items' => $this->workOrderItems($po),
+            'items' => $items,
+            'dariRfq' => WorkOrderService::isianDariRfq($po, collect($items)->pluck('detail')),
         ]);
     }
 

@@ -48,6 +48,7 @@ class WorkOrder extends Model
         'lokasi_pekerjaan',
         'uraian_pekerjaan',
         'keluhan_tangki',
+        'jadwal',
         'idpetugas',
         'status',
         'tanggal_mulai',
@@ -62,6 +63,7 @@ class WorkOrder extends Model
     {
         return [
             'tanggal_terbit' => 'date',
+            'jadwal' => 'date',
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
             'tanggal_bast' => 'date',

@@ -4,17 +4,89 @@ namespace App\Support;
 
 use App\Models\DetailPo;
 use App\Models\DetailWorkOrder;
+use App\Models\Lead;
+use App\Models\LeadItem;
 use App\Models\NomorDokumen;
 use App\Models\Petugas;
 use App\Models\Po;
 use App\Models\WorkOrder;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class WorkOrderService
 {
+    /** Sama dengan lebar kolom work_order.lokasi_pekerjaan. */
+    private const MAKS_LOKASI = 255;
+
+    private const MAKS_TEKS = 4500;
+
+    private const LOKASI_BENGKEL = 'Bengkel (tangki diantar sendiri oleh pemohon)';
+
+    /**
+     * Nilai awal form Work Order dari isian RFQ pemohon, untuk item jasa yang masih bisa dipilih.
+     * Lokasi dibiarkan kosong bila item punya lokasi berbeda atau alamatnya tidak muat.
+     *
+     * @param  Collection<int, DetailPo>  $details
+     * @return array{lead: Lead, items: Collection<int, LeadItem>, lokasi: string, bantuanLokasi: ?string, uraian: string, keluhan: string}|null
+     */
+    public static function isianDariRfq(Po $po, Collection $details): ?array
+    {
+        $lead = $po->quotation?->lead;
+        $items = $lead?->items()
+            ->whereIn('idbarangjasa', $details->pluck('idbarangjasa')->filter())
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (LeadItem $item): bool => $item->isianKhusus() !== [] || $item->foto_tangki !== null)
+            ->values();
+
+        if ($items === null || $items->isEmpty()) {
+            return null;
+        }
+
+        $lokasi = $items
+            ->map(fn (LeadItem $item): string => Str::squish((string) ($item->alamat_survey
+                ?? $item->alamat_penjemputan
+                ?? ($item->metode_penyerahan === LeadItem::METODE_ANTAR ? self::LOKASI_BENGKEL : ''))))
+            ->filter()
+            ->unique()
+            ->values();
+        $bantuanLokasi = match (true) {
+            $lokasi->count() > 1 => 'Item punya lokasi berbeda. Isi sesuai item yang dipilih.',
+            mb_strlen((string) $lokasi->first()) > self::MAKS_LOKASI => 'Alamat lebih dari '.self::MAKS_LOKASI.' karakter. Ringkas di sini; alamat lengkapnya ada di uraian.',
+            default => null,
+        };
+
+        $uraian = $items
+            ->map(function (LeadItem $item): ?string {
+                $rincian = collect(Arr::except($item->isianKhusus(), 'Keluhan'))
+                    ->map(fn (string $nilai, string $label): string => $label.': '.Str::squish($nilai))
+                    ->implode(', ');
+
+                return $rincian === '' ? null : "{$item->nama_barang}: {$rincian}";
+            })
+            ->filter()
+            ->implode("\n");
+
+        $berkeluhan = $items->filter(fn (LeadItem $item): bool => filled($item->keluhan));
+        $keluhan = $berkeluhan
+            ->map(fn (LeadItem $item): string => $berkeluhan->count() > 1 ? "{$item->nama_barang}: {$item->keluhan}" : $item->keluhan)
+            ->implode("\n");
+
+        return [
+            'lead' => $lead,
+            'items' => $items,
+            'lokasi' => $bantuanLokasi === null ? (string) $lokasi->first() : '',
+            'bantuanLokasi' => $bantuanLokasi,
+            'uraian' => mb_substr($uraian, 0, self::MAKS_TEKS),
+            'keluhan' => mb_substr($keluhan, 0, self::MAKS_TEKS),
+        ];
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -45,6 +117,7 @@ class WorkOrderService
                 'lokasi_pekerjaan' => $data['lokasi_pekerjaan'],
                 'uraian_pekerjaan' => $data['uraian_pekerjaan'],
                 'keluhan_tangki' => $data['keluhan_tangki'] ?? null,
+                'jadwal' => $data['jadwal'] ?? null,
                 'status' => WorkOrder::STATUS_MENUNGGU,
             ]);
 
@@ -72,7 +145,7 @@ class WorkOrderService
 
             $updates = [];
 
-            foreach (['tanggal_terbit', 'lokasi_pekerjaan', 'uraian_pekerjaan', 'keluhan_tangki'] as $field) {
+            foreach (['tanggal_terbit', 'jadwal', 'lokasi_pekerjaan', 'uraian_pekerjaan', 'keluhan_tangki'] as $field) {
                 if (array_key_exists($field, $data)) {
                     $updates[$field] = $data[$field];
                 }
