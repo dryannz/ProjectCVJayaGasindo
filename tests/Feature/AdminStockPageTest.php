@@ -6,6 +6,7 @@ use App\Models\BarangJasa;
 use App\Models\Petugas;
 use App\Models\Po;
 use App\Models\StokMutasi;
+use App\Models\SuratJalan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,6 +17,7 @@ class AdminStockPageTest extends TestCase
     public function test_history_with_a_surat_jalan_reference_links_to_the_document(): void
     {
         $nomorSuratJalan = '12-001/MJGE-DF/SJ/XII/2026';
+        $suratJalan = SuratJalan::factory()->diterbitkan()->create(['nosuratjalan' => $nomorSuratJalan]);
         StokMutasi::factory()->create([
             'jenis' => StokMutasi::JENIS_KELUAR,
             'referensi_tipe' => 'sj',
@@ -26,7 +28,7 @@ class AdminStockPageTest extends TestCase
             ->get(route('admin.stok.index'))
             ->assertOk()
             ->assertSee($nomorSuratJalan)
-            ->assertSee(route('admin.surat-jalan.show', $nomorSuratJalan), false);
+            ->assertSee(route('admin.surat-jalan.show', $suratJalan), false);
     }
 
     public function test_history_with_a_po_reference_links_to_the_po(): void

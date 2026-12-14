@@ -58,10 +58,10 @@ class DocumentNumberService
         return str_replace(
             ['{tahun}', '{tahun2}', '{bulan}', '{romawi}', '{urut4}', '{urut3}', '{kode}', '{singkatan}'],
             [
-                now()->format('Y'),
-                now()->format('y'),
-                now()->format('m'),
-                self::romanMonth((int) now()->format('n')),
+                WaktuBisnis::sekarang()->format('Y'),
+                WaktuBisnis::sekarang()->format('y'),
+                WaktuBisnis::sekarang()->format('m'),
+                self::romanMonth((int) WaktuBisnis::sekarang()->format('n')),
                 str_pad((string) $urut, 4, '0', STR_PAD_LEFT),
                 str_pad((string) $urut, 3, '0', STR_PAD_LEFT),
                 strtoupper((string) $kodeSingkat),
@@ -106,8 +106,8 @@ class DocumentNumberService
         }
 
         return $periode === 'tahunan'
-            ? now()->format('Y')
-            : now()->format('Y-m');
+            ? WaktuBisnis::sekarang()->format('Y')
+            : WaktuBisnis::sekarang()->format('Y-m');
     }
 
     private static function assertCustomerCodeIfRequired(string $jenis, ?string $kodeSingkat): void

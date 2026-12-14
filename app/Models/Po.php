@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\BerkodeUrl;
 use Database\Factories\PoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Po extends Model
 {
     /** @use HasFactory<PoFactory> */
-    use HasFactory;
+    use BerkodeUrl, HasFactory;
 
     public const STATUS_DRAFT = 'draft';
 

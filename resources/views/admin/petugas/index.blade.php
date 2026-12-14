@@ -24,7 +24,7 @@
             </div>
         @endif
 
-        <form method="GET" action="{{ route('admin.petugas.index') }}" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-end">
+        <form method="GET" action="{{ route('admin.petugas.index') }}#daftar" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-end">
             <div>
                 <label for="q" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Cari akun</label>
                 <input id="q" name="q" value="{{ request('q') }}" placeholder="ID, nama, atau email" class="{{ $select }}">
@@ -49,7 +49,7 @@
             <button type="submit" class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-[#0b1f3a] px-5 text-sm font-bold text-white transition hover:bg-[#132c4d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Cari</button>
         </form>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div id="daftar" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <ul class="divide-y divide-slate-200">
                 @forelse ($akunList as $akun)
                     <li class="grid gap-4 p-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto] lg:items-center">

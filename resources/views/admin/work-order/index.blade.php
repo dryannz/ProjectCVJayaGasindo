@@ -42,14 +42,14 @@
         :baris="$baris"
         :halaman="$workOrders"
         petunjuk-kosong="Work Order dibuat dari detail PO yang memiliki item jasa dan berstatus Diproses atau Selesai."
-        :filter-tambahan="['idpetugas']"
+        :filter-tambahan="['teknisi']"
     >
         <div>
             <label for="daftar-teknisi" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Teknisi</label>
-            <select id="daftar-teknisi" name="idpetugas" class="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
+            <select id="daftar-teknisi" name="teknisi" class="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
                 <option value="">Semua teknisi</option>
                 @foreach ($technicians as $technician)
-                    <option value="{{ $technician->idpetugas }}" @selected(request('idpetugas') === $technician->idpetugas)>{{ $technician->namapetugas }}{{ $technician->is_active ? '' : ' (nonaktif)' }}</option>
+                    <option value="{{ $technician->kode_url }}" @selected(request('teknisi') === $technician->kode_url)>{{ $technician->namapetugas }}{{ $technician->is_active ? '' : ' (nonaktif)' }}</option>
                 @endforeach
             </select>
         </div>

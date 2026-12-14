@@ -29,8 +29,15 @@
                 <a href="{{ route('katalog.index') }}" class="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-yellow-400 px-5 text-sm font-black text-[#0b1f3a] hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400">Jelajahi katalog</a>
             </div>
         @else
+            @php($kotakSalah = collect($errors->keys())->first(fn (string $kunci): bool => str_starts_with($kunci, 'qty.')))
+
+            {{-- Tombol pertama milik form-rfq: Enter di kolom data pemohon tetap berarti Kirim, bukan Ubah. --}}
+            <button type="submit" form="form-rfq" hidden tabindex="-1">Kirim permintaan via WhatsApp</button>
+
             <div class="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,.8fr)] lg:items-start">
                 <div>
+                    @error('qty')<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert">{{ $message }}</div>@enderror
+
                     <div class="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
                         <h2 class="text-2xl font-black text-[#0b1f3a]">{{ $items->count() }} item dalam permintaan</h2>
                         <a href="{{ route('katalog.index') }}" class="text-sm font-bold text-red-700 underline decoration-red-300 decoration-2 underline-offset-4 hover:text-red-900">Tambah item lain</a>
@@ -51,21 +58,21 @@
                                         <p class="mt-2 text-sm font-bold text-[#0b1f3a]">{{ $produk->label_harga }}</p>
                                     </div>
 
-                                    <div class="flex items-end gap-2">
-                                        <form method="POST" action="{{ route('rfq.update', ['barangJasa' => $produk]) }}" class="flex items-end gap-2">
-                                            @csrf
-                                            @method('PATCH')
+                                    @php($kunci = 'qty.'.$produk->idbarangjasa)
+                                    <div>
+                                        <div class="flex items-end gap-2">
                                             <div>
                                                 <label for="qty-{{ $produk->idbarangjasa }}" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Jumlah{{ $produk->unit && $produk->unit !== '-' ? ' ('.$produk->unit.')' : '' }}</label>
-                                                <input id="qty-{{ $produk->idbarangjasa }}" name="qty" type="number" inputmode="numeric" min="1" max="9999" value="{{ $item['qty'] }}" class="mt-1 block min-h-11 w-28 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
+                                                <input id="qty-{{ $produk->idbarangjasa }}" name="qty[{{ $produk->idbarangjasa }}]" form="form-rfq" type="number" inputmode="numeric" min="1" max="9999" value="{{ old($kunci, $item['qty']) }}" data-jumlah-rfq @if ($kotakSalah === $kunci) autofocus @endif @error($kunci) aria-invalid="true" aria-describedby="qty-{{ $produk->idbarangjasa }}-error" @enderror class="mt-1 block min-h-11 w-28 rounded-lg border bg-white px-3 text-sm font-bold outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 {{ $errors->has($kunci) ? 'border-red-500' : 'border-slate-300' }}">
                                             </div>
-                                            <button type="submit" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 text-sm font-bold text-[#0b1f3a] hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Ubah</button>
-                                        </form>
-                                        <form method="POST" action="{{ route('rfq.remove', ['barangJasa' => $produk]) }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="inline-flex min-h-11 items-center rounded-lg border border-red-200 px-3 text-sm font-bold text-red-700 hover:border-red-500 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600" aria-label="Hapus {{ $produk->nama_barang }} dari keranjang">Hapus</button>
-                                        </form>
+                                            <button type="submit" form="form-rfq" formaction="{{ route('rfq.update', ['barangJasa' => $produk]) }}" name="_method" value="PATCH" data-ubah-jumlah aria-label="Ubah jumlah {{ $produk->nama_barang }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 text-sm font-bold text-[#0b1f3a] hover:border-[#0b1f3a] active:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Ubah</button>
+                                            <form method="POST" action="{{ route('rfq.remove', ['barangJasa' => $produk]) }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="inline-flex min-h-11 items-center rounded-lg border border-red-200 px-3 text-sm font-bold text-red-700 hover:border-red-500 hover:bg-red-50 active:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600" aria-label="Hapus {{ $produk->nama_barang }} dari keranjang">Hapus</button>
+                                            </form>
+                                        </div>
+                                        @error($kunci)<p id="qty-{{ $produk->idbarangjasa }}-error" class="mt-2 max-w-64 text-xs font-semibold text-red-700" role="alert">{{ $message }}</p>@enderror
                                     </div>
                                 </div>
                             </li>
@@ -73,7 +80,7 @@
                     </ul>
                 </div>
 
-                <form method="POST" action="{{ route('rfq.store') }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-28" novalidate>
+                <form id="form-rfq" method="POST" action="{{ route('rfq.store') }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-28" novalidate>
                     @csrf
                     <p class="text-xs font-bold uppercase tracking-[0.16em] text-red-600">Data pemohon</p>
                     <h2 class="mt-2 text-2xl font-black text-[#0b1f3a]">Kirim permintaan</h2>

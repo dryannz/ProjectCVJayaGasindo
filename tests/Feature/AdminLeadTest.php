@@ -147,4 +147,77 @@ class AdminLeadTest extends TestCase
             ->assertSee('3 <span', false)
             ->assertSee('baru dari 4 lead');
     }
+
+    public function test_contact_message_to_the_customer_lists_the_requested_items(): void
+    {
+        $lead = Lead::factory()->create(['nama' => 'Budi', 'kode' => 'RFQ-20261116-0001']);
+        $this->addItem($lead, ['nama_barang' => 'Tabung Oksigen', 'ukuran' => '6m3', 'unit' => null, 'qty' => 2]);
+        $this->addItem($lead, ['nama_barang' => 'Gas Argon', 'unit' => 'tabung', 'qty' => 3]);
+        $this->addItem($lead, ['nama_barang' => 'Instalasi Pipa', 'tipe' => 'jasa', 'unit' => '-', 'qty' => 1]);
+
+        $this->assertSame(implode("\n", [
+            'Halo Budi, kami dari '.config('perusahaan.nama').' menindaklanjuti permintaan penawaran RFQ-20261116-0001.',
+            '',
+            'Daftar permintaan:',
+            '1. Tabung Oksigen (6m3) - 2 unit',
+            '2. Gas Argon (tabung) - 3 tabung',
+            '3. Instalasi Pipa - 1 paket/layanan',
+        ]), $this->whatsappMessage($lead));
+    }
+
+    public function test_contact_message_lists_five_items_and_counts_the_rest(): void
+    {
+        $lead = Lead::factory()->create();
+
+        foreach (range(1, 7) as $nomor) {
+            $this->addItem($lead, ['nama_barang' => "Barang {$nomor}"]);
+        }
+
+        $pesan = $this->whatsappMessage($lead);
+
+        $this->assertStringContainsString('5. Barang 5 - 1 unit', $pesan);
+        $this->assertStringNotContainsString('Barang 6', $pesan);
+        $this->assertStringEndsWith("\ndan 2 item lainnya", $pesan);
+    }
+
+    public function test_contact_message_with_exactly_five_items_has_no_remainder_line(): void
+    {
+        $lead = Lead::factory()->create();
+
+        foreach (range(1, 5) as $nomor) {
+            $this->addItem($lead, ['nama_barang' => "Barang {$nomor}"]);
+        }
+
+        $this->assertStringEndsWith("\n5. Barang 5 - 1 unit", $this->whatsappMessage($lead));
+    }
+
+    public function test_contact_message_for_a_contact_form_lead_is_only_the_opening_sentence(): void
+    {
+        $lead = Lead::factory()->create(['nama' => 'Sari', 'kode' => 'RFQ-20261116-0002', 'jenis' => Lead::JENIS_KONTAK]);
+
+        $this->assertSame(
+            'Halo Sari, kami dari '.config('perusahaan.nama').' menindaklanjuti permintaan penawaran RFQ-20261116-0002.',
+            $this->whatsappMessage($lead),
+        );
+    }
+
+    /** @param array<string, mixed> $atribut */
+    private function addItem(Lead $lead, array $atribut): void
+    {
+        $lead->items()->create(['tipe' => 'fisik', 'qty' => 1, ...$atribut]);
+    }
+
+    /** Isi pesan pada tombol "Hubungi via WhatsApp" di halaman detail lead. */
+    private function whatsappMessage(Lead $lead): string
+    {
+        $html = $this->actingAs(Petugas::factory()->create())
+            ->get(route('admin.leads.show', $lead))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertSame(1, preg_match('/href="(https:\/\/wa\.me\/[^"]+)"[^>]*>Hubungi via WhatsApp/', $html, $cocok));
+        parse_str((string) parse_url(html_entity_decode($cocok[1]), PHP_URL_QUERY), $query);
+
+        return $query['text'];
+    }
 }

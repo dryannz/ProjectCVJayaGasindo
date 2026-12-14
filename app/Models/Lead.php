@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\BerkodeUrl;
+use App\Support\WaktuBisnis;
 use App\Support\WhatsApp;
 use Database\Factories\LeadFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Lead extends Model
 {
     /** @use HasFactory<LeadFactory> */
-    use HasFactory;
+    use BerkodeUrl, HasFactory;
 
     public const STATUS_BARU = 'baru';
 
@@ -39,6 +41,9 @@ class Lead extends Model
         'campuran' => 'Produk & jasa',
         self::JENIS_KONTAK => 'Pesan kontak',
     ];
+
+    /** Item yang ditulis pada pesan sales; sisanya cukup disebut jumlahnya agar tautan tidak kepanjangan. */
+    private const MAKS_ITEM_PESAN = 5;
 
     protected $table = 'leads';
 
@@ -91,15 +96,30 @@ class Lead extends Model
     /** Tautan WhatsApp ke customer, untuk tindak lanjut oleh sales. */
     public function getTautanHubungiAttribute(): ?string
     {
-        return WhatsApp::url(
-            $this->telepon,
+        $baris = [
             sprintf('Halo %s, kami dari %s menindaklanjuti permintaan penawaran %s.', $this->nama, config('perusahaan.nama'), $this->kode),
-        );
+        ];
+
+        if ($this->items->isNotEmpty()) {
+            array_push($baris, '', 'Daftar permintaan:');
+
+            foreach ($this->items->take(self::MAKS_ITEM_PESAN)->values() as $nomor => $item) {
+                $baris[] = $item->barisPesan($nomor + 1);
+            }
+
+            $sisa = $this->items->count() - self::MAKS_ITEM_PESAN;
+
+            if ($sisa > 0) {
+                $baris[] = "dan {$sisa} item lainnya";
+            }
+        }
+
+        return WhatsApp::url($this->telepon, implode("\n", $baris));
     }
 
     public static function buatKode(): string
     {
-        $prefix = 'RFQ-'.now()->format('Ymd').'-';
+        $prefix = 'RFQ-'.WaktuBisnis::sekarang()->format('Ymd').'-';
 
         $terakhir = static::query()
             ->where('kode', 'like', $prefix.'%')

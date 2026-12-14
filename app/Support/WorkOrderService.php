@@ -41,7 +41,7 @@ class WorkOrderService
                 'nomor_wo' => DocumentNumberService::generate(NomorDokumen::JENIS_WORK_ORDER, $customer->kode_singkat),
                 'pono' => $lockedPo->pono,
                 'idcust' => $lockedPo->idcust,
-                'tanggal_terbit' => $data['tanggal_terbit'] ?? now()->toDateString(),
+                'tanggal_terbit' => $data['tanggal_terbit'] ?? WaktuBisnis::hariIni()->toDateString(),
                 'lokasi_pekerjaan' => $data['lokasi_pekerjaan'],
                 'uraian_pekerjaan' => $data['uraian_pekerjaan'],
                 'keluhan_tangki' => $data['keluhan_tangki'] ?? null,
@@ -138,7 +138,7 @@ class WorkOrderService
 
             $lockedWorkOrder->update([
                 'status' => WorkOrder::STATUS_DIKERJAKAN,
-                'tanggal_mulai' => $tanggalMulai ?? now()->toDateString(),
+                'tanggal_mulai' => $tanggalMulai ?? WaktuBisnis::hariIni()->toDateString(),
                 'catatan_teknisi' => $catatanTeknisi ?? $lockedWorkOrder->catatan_teknisi,
             ]);
 

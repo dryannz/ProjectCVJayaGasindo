@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\BerkodeUrl;
 use Database\Factories\SuratJalanFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class SuratJalan extends Model
 {
     /** @use HasFactory<SuratJalanFactory> */
-    use HasFactory;
+    use BerkodeUrl, HasFactory;
 
     public const JENIS_PENGIRIMAN = 'pengiriman';
 
@@ -122,10 +123,5 @@ class SuratJalan extends Model
             self::STATUS_DIBATALKAN => 'bg-red-100 text-red-800',
             default => 'bg-slate-100 text-slate-700',
         };
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'nosuratjalan';
     }
 }

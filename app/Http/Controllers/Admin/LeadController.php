@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\Petugas;
+use App\Support\WaktuBisnis;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,11 +38,12 @@ class LeadController extends Controller
             })
             ->when(array_key_exists($status, Lead::STATUSES), fn (Builder $query) => $query->where('status', $status))
             ->when(array_key_exists($jenis, Lead::JENIS), fn (Builder $query) => $query->where('jenis', $jenis))
-            ->when($request->filled('dari'), fn (Builder $query) => $query->whereDate('created_at', '>=', $request->date('dari')))
-            ->when($request->filled('sampai'), fn (Builder $query) => $query->whereDate('created_at', '<=', $request->date('sampai')))
+            ->when($request->filled('dari'), fn (Builder $query) => $query->where('created_at', '>=', WaktuBisnis::awalHari($request->date('dari')->toDateString())))
+            ->when($request->filled('sampai'), fn (Builder $query) => $query->where('created_at', '<', WaktuBisnis::awalHari($request->date('sampai')->toDateString())->addDay()))
             ->latest()
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         return view('admin.leads.index', [
             'leads' => $leads,

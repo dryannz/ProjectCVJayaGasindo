@@ -122,7 +122,7 @@
         <div class="grid gap-5 sm:grid-cols-2">
             <div>
                 <label for="tanggal" class="text-sm font-bold text-[#0b1f3a]">Tanggal</label>
-                <input id="tanggal" type="date" name="tanggal" value="{{ old('tanggal', $model?->tanggal?->toDateString() ?? now()->toDateString()) }}" @disabled($isLocked) required class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 disabled:bg-slate-100">
+                <input id="tanggal" type="date" name="tanggal" value="{{ old('tanggal', $model?->tanggal?->toDateString() ?? \App\Support\WaktuBisnis::hariIni()->toDateString()) }}" @disabled($isLocked) required class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300 disabled:bg-slate-100">
                 @error('tanggal')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <div>

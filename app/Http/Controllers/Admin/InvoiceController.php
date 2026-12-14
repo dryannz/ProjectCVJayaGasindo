@@ -13,6 +13,7 @@ use App\Models\Invoice;
 use App\Models\Petugas;
 use App\Models\Po;
 use App\Support\InvoiceService;
+use App\Support\WaktuBisnis;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,14 +40,15 @@ class InvoiceController extends Controller
             ->when($status === 'jatuh_tempo', fn (Builder $query) => $query
                 ->whereNull('dibatalkan_at')
                 ->where('status_bayar', Invoice::STATUS_BELUM_LUNAS)
-                ->whereDate('jatuh_tempo', '<', today()))
+                ->whereDate('jatuh_tempo', '<', WaktuBisnis::hariIni()))
             ->when(in_array($status, [Invoice::STATUS_BELUM_LUNAS, Invoice::STATUS_LUNAS], true), fn (Builder $query) => $query
                 ->whereNull('dibatalkan_at')
                 ->where('status_bayar', $status))
             ->latest('date')
             ->latest('created_at')
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         $statusCounts = Invoice::query()
             ->selectRaw('status_bayar, count(*) as total')
@@ -61,7 +63,7 @@ class InvoiceController extends Controller
             'overdueCount' => Invoice::query()
                 ->whereNull('dibatalkan_at')
                 ->where('status_bayar', Invoice::STATUS_BELUM_LUNAS)
-                ->whereDate('jatuh_tempo', '<', today())
+                ->whereDate('jatuh_tempo', '<', WaktuBisnis::hariIni())
                 ->count(),
         ]);
     }

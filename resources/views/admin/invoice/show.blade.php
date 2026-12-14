@@ -51,7 +51,7 @@
                         @method('PATCH')
                         <div>
                             <label for="invoice-paid-date" class="text-xs font-bold uppercase tracking-[0.12em] text-yellow-900">Tanggal pembayaran</label>
-                            <input id="invoice-paid-date" name="tgl_lunas" type="date" value="{{ old('tgl_lunas', today()->format('Y-m-d')) }}" class="mt-2 min-h-11 rounded-lg border border-yellow-300 bg-white px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" required>
+                            <input id="invoice-paid-date" name="tgl_lunas" type="date" value="{{ old('tgl_lunas', \App\Support\WaktuBisnis::hariIni()->format('Y-m-d')) }}" class="mt-2 min-h-11 rounded-lg border border-yellow-300 bg-white px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" required>
                         </div>
                         <button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-[#0b1f3a] px-5 text-sm font-bold text-white transition hover:bg-[#14345d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Tandai sudah dibayar</button>
                     </form>

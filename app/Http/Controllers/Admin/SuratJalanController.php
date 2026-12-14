@@ -41,7 +41,8 @@ class SuratJalanController extends Controller
             ->latest('tgl')
             ->latest('created_at')
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         return view('admin.surat-jalan.index', [
             'suratJalans' => $suratJalans,

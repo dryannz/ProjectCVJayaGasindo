@@ -13,7 +13,7 @@
             <a href="{{ route('admin.customer.create') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Tambah customer</a>
         </div>
 
-        <form method="GET" action="{{ route('admin.customer.index') }}" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[1.8fr_1fr_auto] lg:items-end">
+        <form method="GET" action="{{ route('admin.customer.index') }}#daftar" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[1.8fr_1fr_auto] lg:items-end">
             <div>
                 <label for="q" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Cari customer</label>
                 <input id="q" name="q" value="{{ request('q') }}" class="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" placeholder="ID, nama PT, atau PIC">
@@ -23,7 +23,7 @@
             </div>
         </form>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div id="daftar" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[640px] text-left text-sm">
                     <caption class="sr-only">Daftar customer</caption>
@@ -48,7 +48,7 @@
                                 <td class="px-5 py-4">
                                     <div class="flex justify-end gap-2">
                                         <a href="{{ route('admin.customer.edit', $customer) }}" class="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-3 text-sm font-bold text-[#0b1f3a] hover:border-[#0b1f3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Edit</a>
-                                        <form method="POST" action="{{ route('admin.customer.destroy', $customer) }}" onsubmit="return confirm('Hapus customer {{ $customer->nama_pt }}? Tindakan ini tidak dapat dibatalkan.');">
+                                        <form method="POST" action="{{ route('admin.customer.destroy', $customer) }}" onsubmit="return confirm({{ Js::from('Hapus customer '.$customer->nama_pt.'? Tindakan ini tidak dapat dibatalkan.') }});">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="inline-flex min-h-10 items-center rounded-lg border border-red-200 px-3 text-sm font-bold text-red-700 hover:border-red-500 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Hapus</button>
@@ -57,7 +57,14 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="px-5 py-14 text-center text-sm text-slate-500">Belum ada customer. Tambahkan customer pertama untuk mulai membuat quotation.</td></tr>
+                            <tr><td colspan="6" class="px-5 py-14 text-center text-sm text-slate-500">
+                                @if (filled(request('q')))
+                                    Tidak ada customer yang cocok dengan pencarian ini.
+                                    <a href="{{ route('admin.customer.index') }}" class="ml-1 inline-flex min-h-11 items-center font-bold text-red-700 underline focus-visible:outline-2 focus-visible:outline-red-600">Tampilkan semua customer</a>
+                                @else
+                                    Belum ada customer. Tambahkan customer pertama untuk mulai membuat quotation.
+                                @endif
+                            </td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -79,7 +86,7 @@
                         </dl>
                         <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
                             <a href="{{ route('admin.customer.edit', $customer) }}" class="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-3 text-sm font-bold text-[#0b1f3a]">Edit</a>
-                            <form method="POST" action="{{ route('admin.customer.destroy', $customer) }}" onsubmit="return confirm('Hapus customer {{ $customer->nama_pt }}? Tindakan ini tidak dapat dibatalkan.');">
+                            <form method="POST" action="{{ route('admin.customer.destroy', $customer) }}" onsubmit="return confirm({{ Js::from('Hapus customer '.$customer->nama_pt.'? Tindakan ini tidak dapat dibatalkan.') }});">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="inline-flex min-h-10 items-center rounded-lg border border-red-200 px-3 text-sm font-bold text-red-700">Hapus</button>
@@ -87,7 +94,14 @@
                         </div>
                     </article>
                 @empty
-                    <p class="px-5 py-14 text-center text-sm text-slate-500">Belum ada customer. Tambahkan customer pertama untuk mulai membuat quotation.</p>
+                    <p class="px-5 py-14 text-center text-sm text-slate-500">
+                        @if (filled(request('q')))
+                            Tidak ada customer yang cocok dengan pencarian ini.
+                            <a href="{{ route('admin.customer.index') }}" class="ml-1 inline-flex min-h-11 items-center font-bold text-red-700 underline focus-visible:outline-2 focus-visible:outline-red-600">Tampilkan semua customer</a>
+                        @else
+                            Belum ada customer. Tambahkan customer pertama untuk mulai membuat quotation.
+                        @endif
+                    </p>
                 @endforelse
             </div>
 

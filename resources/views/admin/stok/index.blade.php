@@ -12,13 +12,13 @@
             <a href="{{ route('admin.produk.index', ['tipe' => 'fisik']) }}" class="inline-flex min-h-11 w-fit items-center rounded-lg border border-[#0b1f3a] bg-white px-4 text-sm font-bold text-[#0b1f3a] hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Kelola produk fisik</a>
         </div>
 
-        <section id="daftar-stok" class="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="stock-list-title">
+        <section id="daftar" class="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="stock-list-title">
             <h2 id="stock-list-title" class="text-xl font-black text-[#0b1f3a]">Stok sekarang</h2>
 
             <div class="mt-4 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                 <nav class="flex flex-wrap gap-2" aria-label="Filter stok">
                     @foreach (['semua' => 'Semua', 'menipis' => 'Menipis', 'habis' => 'Habis'] as $name => $label)
-                        <a href="{{ route('admin.stok.index', array_filter(['stok' => $name === 'semua' ? null : $name, 'q' => $search])) }}" @if ($filter === $name) aria-current="page" @endif @class([
+                        <a href="{{ route('admin.stok.index', array_filter(['stok' => $name === 'semua' ? null : $name, 'q' => $search])) }}#daftar" @if ($filter === $name) aria-current="page" @endif @class([
                             'inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]',
                             'border-[#0b1f3a] bg-[#0b1f3a] text-white' => $filter === $name,
                             'border-slate-300 bg-white text-[#0b1f3a] hover:bg-slate-50' => $filter !== $name,
@@ -26,7 +26,7 @@
                     @endforeach
                 </nav>
 
-                <form method="GET" action="{{ route('admin.stok.index') }}" class="flex flex-wrap items-center gap-2">
+                <form method="GET" action="{{ route('admin.stok.index') }}#daftar" class="flex flex-wrap items-center gap-2">
                     @if ($filter !== 'semua')
                         <input type="hidden" name="stok" value="{{ $filter }}">
                     @endif

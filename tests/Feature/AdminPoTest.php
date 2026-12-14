@@ -69,7 +69,7 @@ class AdminPoTest extends TestCase
         $quotation->update(['subtotal' => 1000000, 'diskon' => 100000, 'ppn' => 45000, 'total' => 945000]);
 
         $html = $this->actingAs($this->admin)
-            ->get(route('admin.po.create', ['quotation_id' => $quotation->id]))
+            ->get(route('admin.po.create', ['quotation' => $quotation->kode_url]))
             ->assertOk()
             ->getContent();
 

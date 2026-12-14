@@ -28,7 +28,7 @@
             <a href="{{ route('katalog.index') }}" class="inline-flex min-h-11 items-center rounded-xl border border-[#0b1f3a] px-4 text-sm font-bold text-[#0b1f3a] transition hover:bg-[#0b1f3a] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Semua katalog</a>
         </div>
 
-        <form action="{{ route('katalog.kategori', ['kategori' => $kategori->slug]) }}" method="GET" class="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-[#f7f4ec] p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+        <form action="{{ route('katalog.kategori', ['kategori' => $kategori->slug]) }}#daftar" method="GET" class="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-[#f7f4ec] p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
             <div>
                 <label for="category-q" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Kata kunci</label>
                 <input id="category-q" type="search" name="q" value="{{ $searchQuery }}" class="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
@@ -47,6 +47,7 @@
             </div>
         </form>
 
+        <div id="daftar" class="scroll-mt-52 sm:scroll-mt-40 lg:scroll-mt-24">
         @if ($produkList->count())
             <div class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($produkList as $produk)
@@ -64,5 +65,6 @@
                 <a href="{{ route('katalog.kategori', ['kategori' => $kategori->slug]) }}" class="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-yellow-400 px-5 text-sm font-black text-[#0b1f3a] hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400">Hapus filter</a>
             </div>
         @endif
+        </div>
     </section>
 @endsection

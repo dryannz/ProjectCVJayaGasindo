@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\BerkodeUrl;
+use App\Support\WaktuBisnis;
 use Database\Factories\InvoiceFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Invoice extends Model
 {
     /** @use HasFactory<InvoiceFactory> */
-    use HasFactory;
+    use BerkodeUrl, HasFactory;
 
     public const STATUS_BELUM_LUNAS = 'belum_lunas';
 
@@ -123,7 +125,7 @@ class Invoice extends Model
         return ! $this->isCancelled()
             && ! $this->isPaid()
             && $this->jatuh_tempo !== null
-            && $this->jatuh_tempo->isBefore(today());
+            && $this->jatuh_tempo->isBefore(WaktuBisnis::hariIni());
     }
 
     public function canEdit(): bool
@@ -158,6 +160,6 @@ class Invoice extends Model
             return 0;
         }
 
-        return (int) $this->jatuh_tempo->diffInDays(today());
+        return (int) $this->jatuh_tempo->diffInDays(WaktuBisnis::hariIni());
     }
 }

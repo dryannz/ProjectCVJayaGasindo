@@ -31,7 +31,7 @@
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <div>
                 <label for="invoice-date" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Tanggal invoice</label>
-                <input id="invoice-date" name="date" type="date" value="{{ old('date', ($invoice?->date ?? today())->format('Y-m-d')) }}" class="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" required>
+                <input id="invoice-date" name="date" type="date" value="{{ old('date', ($invoice?->date ?? \App\Support\WaktuBisnis::hariIni())->format('Y-m-d')) }}" class="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" required>
             </div>
             <div>
                 <label for="invoice-rev" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Revisi</label>

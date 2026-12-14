@@ -151,7 +151,7 @@ class InvoiceService
 
             $date = CarbonImmutable::parse($paidDate)->startOfDay();
 
-            if ($date->isAfter(today())) {
+            if ($date->isAfter(WaktuBisnis::hariIni())) {
                 throw ValidationException::withMessages(['tgl_lunas' => 'Tanggal pelunasan tidak boleh melewati hari ini.']);
             }
 
@@ -587,7 +587,7 @@ class InvoiceService
 
     private function invoiceDate(array $data, mixed $fallback = null): CarbonImmutable
     {
-        return CarbonImmutable::parse($data['date'] ?? $fallback ?? today())->startOfDay();
+        return CarbonImmutable::parse($data['date'] ?? $fallback ?? WaktuBisnis::hariIni())->startOfDay();
     }
 
     private function paymentTerms(Po $po, array $data, ?string $fallback = null): string

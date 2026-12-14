@@ -11,6 +11,7 @@ use App\Models\Quotation;
 use App\Support\QuotationPersistService;
 use App\Support\QuotationService;
 use App\Support\QuotationStatusService;
+use App\Support\WaktuBisnis;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +47,8 @@ class QuotationController extends Controller
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         return view('admin.quotation.index', [
             'quotations' => $quotations,
@@ -119,13 +121,16 @@ class QuotationController extends Controller
 
     private function leadDariRequest(Request $request): ?Lead
     {
-        $leadId = $request->integer('lead_id');
+        $kode = (string) $request->query('lead', '');
 
-        if ($leadId <= 0) {
+        if ($kode === '') {
+            // Tautan lama ber-ID tidak boleh diam-diam membuka formulir kosong.
+            abort_if($request->query->has('lead_id'), 404);
+
             return null;
         }
 
-        return Lead::query()->findOrFail($leadId);
+        return Lead::query()->where('kode_url', $kode)->firstOrFail();
     }
 
     /** @return Collection<string, int> */
@@ -149,7 +154,7 @@ class QuotationController extends Controller
     {
         return $query->where('status', Quotation::STATUS_TERKIRIM)
             ->whereNotNull('berlaku_sampai')
-            ->whereDate('berlaku_sampai', '<', now()->toDateString());
+            ->whereDate('berlaku_sampai', '<', WaktuBisnis::hariIni()->toDateString());
     }
 
     public function show(Quotation $quotation): View

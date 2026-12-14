@@ -62,7 +62,7 @@
         @foreach ($kartu as $kode => $item)
             @php($terpilih = $kode === '' ? ! $adaFilter : $statusAktif === (string) $kode)
             <a
-                href="{{ $kode === '' ? route($rute) : route($rute, ['status' => $kode]) }}"
+                href="{{ $kode === '' ? route($rute) : route($rute, ['status' => $kode]) }}#daftar"
                 @if ($terpilih) aria-current="true" @endif
                 @class([
                     'rounded-2xl border p-3 shadow-sm transition hover:border-[#0b1f3a]',
@@ -78,7 +78,7 @@
         @endforeach
     </nav>
 
-    <form method="GET" action="{{ route($rute) }}" data-daftar-filter @class([
+    <form method="GET" action="{{ route($rute) }}#daftar" data-daftar-filter @class([
         'grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:items-end',
         $kelasFilter => (bool) $kelasFilter,
         'md:grid-cols-[minmax(0,1fr)_12rem_auto]' => ! $kelasFilter && ! $filterTambahan,
@@ -101,7 +101,7 @@
         <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0b1f3a] px-5 text-sm font-bold text-white transition hover:bg-[#14345d] active:bg-[#071a31] disabled:opacity-60 {{ $fokus }}">Terapkan</button>
     </form>
 
-    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="daftar-judul">
+    <section id="daftar" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="daftar-judul">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
             <div class="flex min-h-11 flex-wrap items-center gap-x-3">
                 <h2 id="daftar-judul" class="text-lg font-black text-[#0b1f3a]">Daftar {{ $judul }}</h2>
@@ -231,6 +231,14 @@
                 const jumlah = status.textContent;
 
                 form.addEventListener('submit', () => {
+                    const tujuan = new URL(form.action);
+                    tujuan.search = new URLSearchParams(new FormData(form));
+
+                    // Isian yang sama dengan halaman ini hanya menggulir ke #daftar, tanpa memuat ulang.
+                    if (tujuan.pathname + tujuan.search === window.location.pathname + window.location.search) {
+                        return;
+                    }
+
                     button.disabled = true;
                     button.textContent = 'Memuat...';
                     status.textContent = 'Memuat daftar...';

@@ -8,14 +8,16 @@
         <div>
             <a href="{{ route('admin.leads.index') }}" class="inline-flex min-h-11 items-center text-sm font-bold text-red-700 underline decoration-red-300 decoration-2 underline-offset-4 hover:text-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">&larr; Kembali ke Lead Log</a>
             <h1 class="mt-1 text-3xl font-black text-[#0b1f3a] sm:text-4xl">{{ $lead->kode }}</h1>
-            <p class="mt-2 text-sm text-slate-600">Masuk {{ $lead->created_at->translatedFormat('d F Y, H:i') }} &middot; {{ $lead->label_jenis }}</p>
+            <p class="mt-2 text-sm text-slate-600">Masuk {{ \App\Support\WaktuBisnis::lokal($lead->created_at)->locale('id')->translatedFormat('d F Y, H:i') }} &middot; {{ $lead->label_jenis }}</p>
         </div>
-        @if ($lead->tautan_hubungi)
-        <a href="{{ $lead->tautan_hubungi }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">Hubungi via WhatsApp</a>
-        @endif
-        @if ($lead->status !== \App\Models\Lead::STATUS_QUOTATION)
-        <a href="{{ route('admin.quotation.create', ['lead_id' => $lead->id]) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Buat Quotation</a>
-        @endif
+        <div class="flex w-full flex-col gap-3 sm:ml-auto sm:w-auto sm:flex-row">
+            @if ($lead->tautan_hubungi)
+            <a href="{{ $lead->tautan_hubungi }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-emerald-700 bg-white px-5 py-2 text-sm font-bold text-emerald-700 transition hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Hubungi via WhatsApp</a>
+            @endif
+            @if ($lead->status !== \App\Models\Lead::STATUS_QUOTATION)
+            <a href="{{ route('admin.quotation.create', ['lead' => $lead->kode_url]) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-red-600 px-5 py-2 text-sm font-bold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Buat Quotation</a>
+            @endif
+        </div>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,.7fr)] lg:items-start">

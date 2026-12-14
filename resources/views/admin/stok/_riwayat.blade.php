@@ -45,8 +45,10 @@
                         <td class="px-3 py-3">
                             @if ($mutation->referensi_tipe === 'po' && $mutation->po)
                                 <a href="{{ route('admin.po.show', $mutation->po) }}" class="{{ $link }}">{{ $mutation->referensi_id }}</a>
+                            @elseif ($mutation->referensi_tipe === 'sj' && $mutation->suratJalan)
+                                <a href="{{ route('admin.surat-jalan.show', $mutation->suratJalan) }}" class="{{ $link }}">{{ $mutation->referensi_id }}</a>
                             @elseif ($mutation->referensi_tipe === 'sj' && $mutation->referensi_id)
-                                <a href="{{ route('admin.surat-jalan.show', $mutation->referensi_id) }}" class="{{ $link }}">{{ $mutation->referensi_id }}</a>
+                                <span class="text-slate-700">{{ $mutation->referensi_id }}</span>
                             @else
                                 <span class="text-slate-700">{{ $mutation->referensi_tipe ? ucfirst($mutation->referensi_tipe) : 'Manual' }}</span>
                             @endif

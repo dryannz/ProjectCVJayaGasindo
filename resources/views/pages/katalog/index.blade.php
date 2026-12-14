@@ -14,7 +14,7 @@
                 <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-300">Pilih produk gas industri, perlengkapan, atau jasa pendukung yang sesuai kebutuhan tim Anda.</p>
             </div>
 
-            <form action="{{ route('katalog.index') }}" method="GET" class="mt-9 grid gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur sm:grid-cols-[1fr_auto]">
+            <form action="{{ route('katalog.index') }}#daftar" method="GET" class="mt-9 grid gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur sm:grid-cols-[1fr_auto]">
                 <label class="flex min-h-12 items-center gap-3 rounded-xl bg-white px-4 text-[#0b1f3a] focus-within:ring-2 focus-within:ring-yellow-300">
                     <span class="text-lg" aria-hidden="true">⌕</span>
                     <span class="sr-only">Cari produk atau jasa</span>
@@ -36,17 +36,17 @@
                     <span class="text-xs font-bold text-slate-500">{{ $kategoris->count() + ($uncategorizedCount > 0 ? 1 : 0) }} pilihan</span>
                 </div>
                 <nav class="mt-5 flex gap-2 overflow-x-auto pb-2 lg:grid lg:overflow-visible" aria-label="Kategori katalog">
-                    <a href="{{ route('katalog.index') }}" class="inline-flex min-h-11 shrink-0 items-center justify-between gap-4 rounded-xl border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] {{ $selectedKategori === '' ? 'border-[#0b1f3a] bg-[#0b1f3a] text-white' : 'border-slate-200 bg-white text-[#0b1f3a] hover:border-[#0b1f3a]' }}">
+                    <a href="{{ route('katalog.index') }}#daftar" class="inline-flex min-h-11 shrink-0 items-center justify-between gap-4 rounded-xl border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] {{ $selectedKategori === '' ? 'border-[#0b1f3a] bg-[#0b1f3a] text-white' : 'border-slate-200 bg-white text-[#0b1f3a] hover:border-[#0b1f3a]' }}">
                         <span>Semua produk</span>
                     </a>
                     @foreach ($kategoris as $kategori)
-                        <a href="{{ route('katalog.kategori', ['kategori' => $kategori->slug]) }}" class="inline-flex min-h-11 shrink-0 items-center justify-between gap-4 rounded-xl border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] {{ $selectedKategori === $kategori->slug ? 'border-[#0b1f3a] bg-[#0b1f3a] text-white' : 'border-slate-200 bg-white text-[#0b1f3a] hover:border-[#0b1f3a]' }}">
+                        <a href="{{ route('katalog.kategori', ['kategori' => $kategori->slug]) }}#daftar" class="inline-flex min-h-11 shrink-0 items-center justify-between gap-4 rounded-xl border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] {{ $selectedKategori === $kategori->slug ? 'border-[#0b1f3a] bg-[#0b1f3a] text-white' : 'border-slate-200 bg-white text-[#0b1f3a] hover:border-[#0b1f3a]' }}">
                             <span>{{ $kategori->nama }}</span>
                             <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ $kategori->barang_jasa_aktif_count }}</span>
                         </a>
                     @endforeach
                     @if ($uncategorizedCount > 0)
-                        <a href="{{ route('katalog.index', ['kategori' => 'lainnya']) }}" class="inline-flex min-h-11 shrink-0 items-center justify-between gap-4 rounded-xl border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] {{ $selectedKategori === 'lainnya' ? 'border-[#0b1f3a] bg-[#0b1f3a] text-white' : 'border-slate-200 bg-white text-[#0b1f3a] hover:border-[#0b1f3a]' }}">
+                        <a href="{{ route('katalog.index', ['kategori' => 'lainnya']) }}#daftar" class="inline-flex min-h-11 shrink-0 items-center justify-between gap-4 rounded-xl border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a] {{ $selectedKategori === 'lainnya' ? 'border-[#0b1f3a] bg-[#0b1f3a] text-white' : 'border-slate-200 bg-white text-[#0b1f3a] hover:border-[#0b1f3a]' }}">
                             <span>Lainnya</span>
                             <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ $uncategorizedCount }}</span>
                         </a>
@@ -63,7 +63,7 @@
                     <a href="{{ route('contact') }}" class="inline-flex min-h-11 items-center rounded-xl border border-[#0b1f3a] px-4 text-sm font-bold text-[#0b1f3a] transition hover:bg-[#0b1f3a] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Butuh rekomendasi?</a>
                 </div>
 
-                <form action="{{ route('katalog.index') }}" method="GET" class="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-[#f7f4ec] p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+                <form action="{{ route('katalog.index') }}#daftar" method="GET" class="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-[#f7f4ec] p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
                     <div>
                         <label for="catalog-q" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Kata kunci</label>
                         <input id="catalog-q" type="search" name="q" value="{{ $searchQuery }}" class="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
@@ -85,6 +85,7 @@
                     </div>
                 </form>
 
+                <div id="daftar" class="scroll-mt-52 sm:scroll-mt-40 lg:scroll-mt-24">
                 @if ($produkList->count())
                     <div class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         @foreach ($produkList as $produk)
@@ -102,6 +103,7 @@
                         <a href="{{ route('contact') }}" class="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-yellow-400 px-5 text-sm font-black text-[#0b1f3a] hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400">Konsultasikan kebutuhan</a>
                     </div>
                 @endif
+                </div>
             </div>
         </div>
     </section>

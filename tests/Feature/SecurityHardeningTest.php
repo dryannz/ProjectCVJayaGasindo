@@ -87,7 +87,7 @@ class SecurityHardeningTest extends TestCase
             ->assertSee('Butuh pasokan oksigen.')
             ->assertDontSee('Item yang diminta')
             ->assertDontSee('Pesan WhatsApp yang dikirim pelanggan');
-        $this->get(route('admin.quotation.create', ['lead_id' => $lead->id]))->assertOk();
+        $this->get(route('admin.quotation.create', ['lead' => $lead->kode_url]))->assertOk();
     }
 
     public function test_contact_form_rejects_bots_that_fill_the_honeypot(): void

@@ -168,7 +168,7 @@ class AdminQuotationTest extends TestCase
             'notelp_pt' => '089876543210',
         ]);
 
-        $this->actingAs($this->admin)->get(route('admin.quotation.create', ['lead_id' => $lead->id]))
+        $this->actingAs($this->admin)->get(route('admin.quotation.create', ['lead' => $lead->kode_url]))
             ->assertOk()
             ->assertSee('Customer serupa ditemukan')
             ->assertSee($cocok->nama_pt);

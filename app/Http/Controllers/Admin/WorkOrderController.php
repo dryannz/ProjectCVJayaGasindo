@@ -25,7 +25,7 @@ class WorkOrderController extends Controller
     {
         $search = trim((string) $request->input('q', ''));
         $status = (string) $request->input('status', '');
-        $technician = (string) $request->input('idpetugas', '');
+        $technician = (string) $request->input('teknisi', '');
 
         $workOrders = WorkOrder::query()
             ->with(['customer', 'po', 'petugas'])
@@ -37,11 +37,12 @@ class WorkOrderController extends Controller
                 });
             })
             ->when(array_key_exists($status, WorkOrder::STATUSES), fn (Builder $query) => $query->where('status', $status))
-            ->when($technician !== '', fn (Builder $query) => $query->where('idpetugas', $technician))
+            ->when($technician !== '', fn (Builder $query) => $query->whereHas('petugas', fn (Builder $petugas) => $petugas->where('kode_url', $technician)))
             ->latest('tanggal_terbit')
             ->latest('created_at')
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         return view('admin.work-order.index', [
             'workOrders' => $workOrders,

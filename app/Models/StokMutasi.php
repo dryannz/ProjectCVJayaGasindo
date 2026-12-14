@@ -61,4 +61,10 @@ class StokMutasi extends Model
     {
         return $this->belongsTo(Po::class, 'referensi_id', 'pono');
     }
+
+    /** Hanya bermakna bila referensi_tipe bernilai 'sj'. */
+    public function suratJalan(): BelongsTo
+    {
+        return $this->belongsTo(SuratJalan::class, 'referensi_id', 'nosuratjalan');
+    }
 }

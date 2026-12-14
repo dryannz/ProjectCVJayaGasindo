@@ -35,7 +35,7 @@ class StokController extends Controller
             ->orderBy('nama_barang')
             ->paginate(self::PER_PAGE)
             ->withQueryString()
-            ->fragment('daftar-stok');
+            ->fragment('daftar');
 
         return view('admin.stok.index', [
             'products' => $products,
@@ -46,7 +46,7 @@ class StokController extends Controller
                 ->mapWithKeys(fn (string $name): array => [$name => $this->physicalProducts($name, $threshold)->count()])
                 ->all(),
             'mutations' => StokMutasi::query()
-                ->with(['barangJasa', 'petugas', 'po'])
+                ->with(['barangJasa', 'petugas', 'po', 'suratJalan'])
                 ->latest('created_at')
                 ->latest('id')
                 ->paginate(self::PER_PAGE, ['*'], 'halaman_riwayat')
@@ -64,7 +64,7 @@ class StokController extends Controller
             'product' => $barangJasa->load('kategori'),
             'threshold' => $this->threshold(),
             'mutations' => $barangJasa->stokMutasi()
-                ->with(['petugas', 'po'])
+                ->with(['petugas', 'po', 'suratJalan'])
                 ->latest('created_at')
                 ->latest('id')
                 ->paginate(self::PER_PAGE),

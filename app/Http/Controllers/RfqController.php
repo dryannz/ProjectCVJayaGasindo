@@ -45,13 +45,12 @@ class RfqController extends Controller
 
     public function update(Request $request, RfqCart $cart, BarangJasa $barangJasa): RedirectResponse
     {
-        $data = $request->validate([
-            'qty' => ['required', 'integer', 'min:1', 'max:'.RfqCart::MAX_QTY],
-        ]);
+        $data = $request->validate(StoreRfqRequest::aturanJumlah($cart), StoreRfqRequest::pesanJumlah());
 
-        $cart->set($barangJasa->idbarangjasa, (int) $data['qty']);
+        $this->terapkanJumlah($cart, $data['qty'] ?? []);
 
-        return to_route('rfq.index');
+        // Tombol Ubah mengirim seluruh form pemohon; isiannya dikembalikan agar tidak hilang.
+        return to_route('rfq.index')->withInput($request->except(['_token', '_method', 'qty', 'website']));
     }
 
     public function remove(RfqCart $cart, BarangJasa $barangJasa): RedirectResponse
@@ -63,6 +62,9 @@ class RfqController extends Controller
 
     public function store(StoreRfqRequest $request, RfqCart $cart): RedirectResponse
     {
+        // Kotak Jumlah ikut terkirim; keranjang disamakan dulu sebelum dibaca.
+        $this->terapkanJumlah($cart, $request->validated('qty', []));
+
         $items = $cart->items();
 
         if ($items->isEmpty()) {
@@ -76,7 +78,7 @@ class RfqController extends Controller
             return back()->withInput()->withErrors(['alamat' => 'Alamat atau lokasi pekerjaan wajib diisi untuk permintaan jasa.']);
         }
 
-        $data = $request->safe()->except('website');
+        $data = $request->safe()->except(['website', 'qty']);
 
         $lead = DB::transaction(function () use ($data, $items, $request): Lead {
             $lead = Lead::create([
@@ -132,6 +134,14 @@ class RfqController extends Controller
         return view('pages.rfq.terkirim', ['kode' => $kode]);
     }
 
+    /** @param array<string, int|string> $jumlah */
+    private function terapkanJumlah(RfqCart $cart, array $jumlah): void
+    {
+        foreach ($jumlah as $id => $qty) {
+            $cart->set((string) $id, (int) $qty);
+        }
+    }
+
     /** @param Collection<int, array{produk: BarangJasa, qty: int}> $items */
     private function tentukanJenis(Collection $items): string
     {
@@ -171,18 +181,7 @@ class RfqController extends Controller
         $baris[] = 'Daftar permintaan:';
 
         foreach ($lead->items as $nomor => $item) {
-            $rincian = collect([$item->ukuran, $item->unit])
-                ->filter(fn (?string $nilai): bool => filled($nilai) && $nilai !== '-')
-                ->implode(', ');
-
-            $baris[] = sprintf(
-                '%d. %s%s - %d %s',
-                $nomor + 1,
-                $item->nama_barang,
-                $rincian !== '' ? " ({$rincian})" : '',
-                $item->qty,
-                $item->tipe === 'jasa' ? 'paket/layanan' : ($item->unit && $item->unit !== '-' ? $item->unit : 'unit'),
-            );
+            $baris[] = $item->barisPesan($nomor + 1);
         }
 
         if ($lead->catatan) {

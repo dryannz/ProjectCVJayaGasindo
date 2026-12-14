@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\BerkodeUrl;
 use Database\Factories\WorkOrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class WorkOrder extends Model
 {
     /** @use HasFactory<WorkOrderFactory> */
-    use HasFactory;
+    use BerkodeUrl, HasFactory;
 
     public const STATUS_MENUNGGU = 'menunggu';
 
@@ -107,10 +108,5 @@ class WorkOrder extends Model
             self::STATUS_DIBATALKAN => 'bg-red-100 text-red-800',
             default => 'bg-slate-100 text-slate-700',
         };
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'nomor_wo';
     }
 }

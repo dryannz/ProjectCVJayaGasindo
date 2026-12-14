@@ -37,7 +37,8 @@ class PetugasController extends Controller
             ->withExists(Petugas::RELASI_RIWAYAT)
             ->orderBy('idpetugas')
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         return view('admin.petugas.index', [
             'akunList' => $akunList,

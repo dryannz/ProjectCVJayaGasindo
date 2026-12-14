@@ -13,7 +13,7 @@
             <a href="{{ route('admin.produk.create') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Tambah produk</a>
         </div>
 
-        <form method="GET" action="{{ route('admin.produk.index') }}" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 sm:items-end sm:[&>div:first-of-type]:col-span-2 xl:grid-cols-[1.8fr_1fr_1fr_1fr_auto] xl:[&>div:first-of-type]:col-span-1">
+        <form method="GET" action="{{ route('admin.produk.index') }}#daftar" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 sm:items-end sm:[&>div:first-of-type]:col-span-2 xl:grid-cols-[1.8fr_1fr_1fr_1fr_auto] xl:[&>div:first-of-type]:col-span-1">
             <div>
                 <label for="q" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Cari produk</label>
                 <input id="q" name="q" value="{{ request('q') }}" class="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" placeholder="Nama atau ID produk">
@@ -49,7 +49,7 @@
             </div>
         </form>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div id="daftar" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="hidden overflow-x-auto xl:block">
                 <table class="w-full text-left text-sm">
                     <caption class="sr-only">Daftar produk dan jasa</caption>

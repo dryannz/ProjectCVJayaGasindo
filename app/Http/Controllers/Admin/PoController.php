@@ -38,7 +38,8 @@ class PoController extends Controller
             ->when(array_key_exists($status, Po::STATUSES), fn (Builder $query) => $query->where('status', $status))
             ->latest('created_at')
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         return view('admin.po.index', [
             'pos' => $pos,
@@ -51,7 +52,8 @@ class PoController extends Controller
     {
         $quotation = Quotation::query()
             ->with(['customer', 'details'])
-            ->findOrFail($request->integer('quotation_id'));
+            ->where('kode_url', (string) $request->query('quotation', ''))
+            ->firstOrFail();
 
         abort_unless($quotation->status === Quotation::STATUS_DISETUJUI, 404);
         abort_if($quotation->po()->exists(), 404);

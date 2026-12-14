@@ -49,7 +49,7 @@
                     @csrf
                     @method('PATCH')
                     <div><label for="nama_penerima" class="text-sm font-bold text-[#0b1f3a]">Nama penerima</label><input id="nama_penerima" name="nama_penerima" value="{{ old('nama_penerima') }}" required maxlength="255" class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300"></div>
-                    <div><label for="tanggal_diterima" class="text-sm font-bold text-[#0b1f3a]">Tanggal diterima</label><input id="tanggal_diterima" name="tanggal_diterima" type="date" value="{{ old('tanggal_diterima', now()->toDateString()) }}" required class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300"></div>
+                    <div><label for="tanggal_diterima" class="text-sm font-bold text-[#0b1f3a]">Tanggal diterima</label><input id="tanggal_diterima" name="tanggal_diterima" type="date" value="{{ old('tanggal_diterima', \App\Support\WaktuBisnis::hariIni()->toDateString()) }}" required class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300"></div>
                     <div class="md:col-span-2"><button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-[#0b1f3a] px-5 text-sm font-bold text-white hover:bg-[#14345d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Simpan penerimaan</button></div>
                 </form>
             </section>

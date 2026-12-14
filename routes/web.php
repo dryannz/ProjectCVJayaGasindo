@@ -99,44 +99,44 @@ Route::middleware(['auth', 'role:admin_sales'])->prefix('admin')->name('admin.')
     Route::get('/po', [PoController::class, 'index'])->name('po.index');
     Route::get('/po/create', [PoController::class, 'create'])->name('po.create');
     Route::post('/po', [PoController::class, 'store'])->name('po.store');
-    Route::get('/po/{po}/edit', [PoController::class, 'edit'])->name('po.edit')->where('po', '.*');
-    Route::get('/po/{po}/pdf', [PdfController::class, 'purchaseOrder'])->name('po.pdf')->where('po', '.*');
-    Route::patch('/po/{po}/status', [PoController::class, 'updateStatus'])->name('po.status')->where('po', '.*');
-    Route::put('/po/{po}', [PoController::class, 'update'])->name('po.update')->where('po', '.*');
-    Route::get('/po/{po}', [PoController::class, 'show'])->name('po.show')->where('po', '.*');
+    Route::get('/po/{po}/edit', [PoController::class, 'edit'])->name('po.edit');
+    Route::get('/po/{po}/pdf', [PdfController::class, 'purchaseOrder'])->name('po.pdf');
+    Route::patch('/po/{po}/status', [PoController::class, 'updateStatus'])->name('po.status');
+    Route::put('/po/{po}', [PoController::class, 'update'])->name('po.update');
+    Route::get('/po/{po}', [PoController::class, 'show'])->name('po.show');
 
     Route::get('/surat-jalan', [SuratJalanController::class, 'index'])->name('surat-jalan.index');
-    Route::get('/surat-jalan/create/{po}', [SuratJalanController::class, 'create'])->name('surat-jalan.create')->where('po', '.*');
-    Route::post('/surat-jalan/{po}', [SuratJalanController::class, 'store'])->name('surat-jalan.store')->where('po', '.*');
-    Route::patch('/surat-jalan/{suratJalan}/terbitkan', [SuratJalanController::class, 'publish'])->name('surat-jalan.publish')->where('suratJalan', '.*');
-    Route::patch('/surat-jalan/{suratJalan}/terima', [SuratJalanController::class, 'receive'])->name('surat-jalan.receive')->where('suratJalan', '.*');
-    Route::patch('/surat-jalan/{suratJalan}/batal', [SuratJalanController::class, 'cancel'])->name('surat-jalan.cancel')->where('suratJalan', '.*');
-    Route::patch('/surat-jalan/{suratJalan}/catatan', [SuratJalanController::class, 'updateNotes'])->name('surat-jalan.notes')->where('suratJalan', '.*');
-    Route::get('/surat-jalan/{suratJalan}/pdf', [PdfController::class, 'deliveryNote'])->name('surat-jalan.pdf')->where('suratJalan', '.*');
-    Route::get('/surat-jalan/{suratJalan}', [SuratJalanController::class, 'show'])->name('surat-jalan.show')->where('suratJalan', '.*');
+    Route::get('/surat-jalan/create/{po}', [SuratJalanController::class, 'create'])->name('surat-jalan.create');
+    Route::post('/surat-jalan/{po}', [SuratJalanController::class, 'store'])->name('surat-jalan.store');
+    Route::patch('/surat-jalan/{suratJalan}/terbitkan', [SuratJalanController::class, 'publish'])->name('surat-jalan.publish');
+    Route::patch('/surat-jalan/{suratJalan}/terima', [SuratJalanController::class, 'receive'])->name('surat-jalan.receive');
+    Route::patch('/surat-jalan/{suratJalan}/batal', [SuratJalanController::class, 'cancel'])->name('surat-jalan.cancel');
+    Route::patch('/surat-jalan/{suratJalan}/catatan', [SuratJalanController::class, 'updateNotes'])->name('surat-jalan.notes');
+    Route::get('/surat-jalan/{suratJalan}/pdf', [PdfController::class, 'deliveryNote'])->name('surat-jalan.pdf');
+    Route::get('/surat-jalan/{suratJalan}', [SuratJalanController::class, 'show'])->name('surat-jalan.show');
 
     Route::get('/work-order', [WorkOrderController::class, 'index'])->name('work-order.index');
-    Route::get('/work-order/create/{po}', [WorkOrderController::class, 'create'])->name('work-order.create')->where('po', '.*');
-    Route::post('/work-order/{po}', [WorkOrderController::class, 'store'])->name('work-order.store')->where('po', '.*');
-    Route::get('/work-order/{workOrder}/edit', [WorkOrderController::class, 'edit'])->name('work-order.edit')->where('workOrder', '.*');
-    Route::put('/work-order/{workOrder}', [WorkOrderController::class, 'update'])->name('work-order.update')->where('workOrder', '.*');
-    Route::patch('/work-order/{workOrder}/assign', [WorkOrderController::class, 'assign'])->name('work-order.assign')->where('workOrder', '.*');
-    Route::patch('/work-order/{workOrder}/cancel', [WorkOrderController::class, 'cancel'])->name('work-order.cancel')->where('workOrder', '.*');
-    Route::patch('/work-order/{workOrder}/catatan-admin', [WorkOrderController::class, 'updateAdminNotes'])->name('work-order.admin-notes')->where('workOrder', '.*');
-    Route::get('/work-order/{workOrder}/pdf', [PdfController::class, 'workOrder'])->name('work-order.pdf')->where('workOrder', '.*');
-    Route::get('/work-order/{workOrder}', [WorkOrderController::class, 'show'])->name('work-order.show')->where('workOrder', '.*');
+    Route::get('/work-order/create/{po}', [WorkOrderController::class, 'create'])->name('work-order.create');
+    Route::post('/work-order/{po}', [WorkOrderController::class, 'store'])->name('work-order.store');
+    Route::get('/work-order/{workOrder}/edit', [WorkOrderController::class, 'edit'])->name('work-order.edit');
+    Route::put('/work-order/{workOrder}', [WorkOrderController::class, 'update'])->name('work-order.update');
+    Route::patch('/work-order/{workOrder}/assign', [WorkOrderController::class, 'assign'])->name('work-order.assign');
+    Route::patch('/work-order/{workOrder}/cancel', [WorkOrderController::class, 'cancel'])->name('work-order.cancel');
+    Route::patch('/work-order/{workOrder}/catatan-admin', [WorkOrderController::class, 'updateAdminNotes'])->name('work-order.admin-notes');
+    Route::get('/work-order/{workOrder}/pdf', [PdfController::class, 'workOrder'])->name('work-order.pdf');
+    Route::get('/work-order/{workOrder}', [WorkOrderController::class, 'show'])->name('work-order.show');
 
     Route::get('/invoice', [InvoiceController::class, 'index'])->name('invoice.index');
-    Route::get('/invoice/create/{po}', [InvoiceController::class, 'create'])->name('invoice.create')->where('po', '.*');
-    Route::post('/invoice/{po}', [InvoiceController::class, 'store'])->name('invoice.store')->where('po', '.*');
-    Route::get('/invoice/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoice.edit')->where('invoice', '.*');
-    Route::put('/invoice/{invoice}', [InvoiceController::class, 'update'])->name('invoice.update')->where('invoice', '.*');
-    Route::patch('/invoice/{invoice}/lunas', [InvoiceController::class, 'markPaid'])->name('invoice.lunas')->where('invoice', '.*');
-    Route::patch('/invoice/{invoice}/batalkan-pelunasan', [InvoiceController::class, 'reversePayment'])->name('invoice.reverse-payment')->where('invoice', '.*');
-    Route::patch('/invoice/{invoice}/batal', [InvoiceController::class, 'cancel'])->name('invoice.cancel')->where('invoice', '.*');
-    Route::patch('/invoice/{invoice}/catatan-pembayaran', [InvoiceController::class, 'updatePaymentNote'])->name('invoice.payment-note')->where('invoice', '.*');
-    Route::get('/invoice/{invoice}/pdf', [PdfController::class, 'invoice'])->name('invoice.pdf')->where('invoice', '.*');
-    Route::get('/invoice/{invoice}', [InvoiceController::class, 'show'])->name('invoice.show')->where('invoice', '.*');
+    Route::get('/invoice/create/{po}', [InvoiceController::class, 'create'])->name('invoice.create');
+    Route::post('/invoice/{po}', [InvoiceController::class, 'store'])->name('invoice.store');
+    Route::get('/invoice/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoice.edit');
+    Route::put('/invoice/{invoice}', [InvoiceController::class, 'update'])->name('invoice.update');
+    Route::patch('/invoice/{invoice}/lunas', [InvoiceController::class, 'markPaid'])->name('invoice.lunas');
+    Route::patch('/invoice/{invoice}/batalkan-pelunasan', [InvoiceController::class, 'reversePayment'])->name('invoice.reverse-payment');
+    Route::patch('/invoice/{invoice}/batal', [InvoiceController::class, 'cancel'])->name('invoice.cancel');
+    Route::patch('/invoice/{invoice}/catatan-pembayaran', [InvoiceController::class, 'updatePaymentNote'])->name('invoice.payment-note');
+    Route::get('/invoice/{invoice}/pdf', [PdfController::class, 'invoice'])->name('invoice.pdf');
+    Route::get('/invoice/{invoice}', [InvoiceController::class, 'show'])->name('invoice.show');
 
     Route::get('/stok', [StokController::class, 'index'])->name('stok.index');
     Route::post('/stok/penyesuaian', [StokController::class, 'adjust'])->name('stok.adjust');
@@ -155,20 +155,15 @@ Route::middleware(['auth', 'role:teknisi'])->group(function (): void {
     Route::get('/teknisi/work-order', [TechnicianWorkOrderController::class, 'index'])
         ->name('teknisi.work-order');
     Route::patch('/teknisi/work-order/{workOrder}/mulai', [TechnicianWorkOrderController::class, 'start'])
-        ->name('teknisi.work-order.start')
-        ->where('workOrder', '.*');
+        ->name('teknisi.work-order.start');
     Route::patch('/teknisi/work-order/{workOrder}/catatan', [TechnicianWorkOrderController::class, 'notes'])
-        ->name('teknisi.work-order.notes')
-        ->where('workOrder', '.*');
+        ->name('teknisi.work-order.notes');
     Route::patch('/teknisi/work-order/{workOrder}/selesai', [TechnicianWorkOrderController::class, 'complete'])
-        ->name('teknisi.work-order.complete')
-        ->where('workOrder', '.*');
+        ->name('teknisi.work-order.complete');
     Route::get('/teknisi/work-order/{workOrder}/pdf', [PdfController::class, 'technicianWorkOrder'])
-        ->name('teknisi.work-order.pdf')
-        ->where('workOrder', '.*');
+        ->name('teknisi.work-order.pdf');
     Route::get('/teknisi/work-order/{workOrder}', [TechnicianWorkOrderController::class, 'show'])
-        ->name('teknisi.work-order.show')
-        ->where('workOrder', '.*');
+        ->name('teknisi.work-order.show');
 });
 
 Route::controller(StaffDashboardController::class)->middleware('auth')->group(function (): void {

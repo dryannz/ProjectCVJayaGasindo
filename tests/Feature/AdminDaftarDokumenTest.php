@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Invoice;
 use App\Models\Petugas;
 use App\Models\Quotation;
+use App\Support\WaktuBisnis;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -65,7 +66,7 @@ class AdminDaftarDokumenTest extends TestCase
 
     public function test_overdue_invoice_shows_a_positive_number_of_days(): void
     {
-        Invoice::factory()->create(['jatuh_tempo' => today()->subDays(3)->toDateString()]);
+        Invoice::factory()->create(['jatuh_tempo' => WaktuBisnis::hariIni()->subDays(3)->toDateString()]);
 
         $this->actingAs($this->admin)
             ->get(route('admin.invoice.index'))

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\WaktuBisnis;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -23,7 +24,7 @@ class MarkInvoicePaidRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tgl_lunas' => ['required', 'date', 'before_or_equal:today'],
+            'tgl_lunas' => ['required', 'date', 'before_or_equal:'.WaktuBisnis::hariIni()->toDateString()],
         ];
     }
 }

@@ -31,7 +31,8 @@ class CustomerController extends Controller
             })
             ->orderBy('idcust')
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         return view('admin.customer.index', ['customers' => $customers]);
     }

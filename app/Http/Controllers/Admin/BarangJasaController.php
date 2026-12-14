@@ -40,7 +40,8 @@ class BarangJasaController extends Controller
             ->when($request->input('status') === 'nonaktif', fn ($query) => $query->where('is_active', false))
             ->orderBy('nama_barang')
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         return view('admin.produk.index', [
             'barangJasa' => $products,

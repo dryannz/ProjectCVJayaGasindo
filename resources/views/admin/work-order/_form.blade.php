@@ -18,7 +18,7 @@
         <div class="mt-6 grid gap-5 sm:grid-cols-2">
             <div>
                 <label for="tanggal_terbit" class="text-sm font-bold text-[#0b1f3a]">Tanggal terbit</label>
-                <input id="tanggal_terbit" name="tanggal_terbit" type="date" value="{{ old('tanggal_terbit', $workOrder?->tanggal_terbit?->format('Y-m-d') ?? now()->format('Y-m-d')) }}" required class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
+                <input id="tanggal_terbit" name="tanggal_terbit" type="date" value="{{ old('tanggal_terbit', $workOrder?->tanggal_terbit?->format('Y-m-d') ?? \App\Support\WaktuBisnis::hariIni()->format('Y-m-d')) }}" required class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
                 @error('tanggal_terbit')<p class="mt-2 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <div>

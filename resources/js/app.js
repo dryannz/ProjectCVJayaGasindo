@@ -60,6 +60,16 @@ window.addEventListener('pageshow', (event) => {
     }
 });
 
+// Keranjang RFQ: Enter di kotak Jumlah menyimpan jumlah, bukan langsung mengirim permintaan.
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement) || !event.target.matches('[data-jumlah-rfq]')) {
+        return;
+    }
+
+    event.preventDefault();
+    event.target.closest('li')?.querySelector('[data-ubah-jumlah]')?.click();
+});
+
 // Popup stok masuk dan koreksi pada halaman stok dan kartu stok.
 const formatAngka = new Intl.NumberFormat('id-ID');
 

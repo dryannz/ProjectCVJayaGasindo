@@ -26,7 +26,7 @@
                 <div class="mt-6 grid gap-5 md:grid-cols-2">
                     <div>
                         <label for="tgl" class="text-sm font-bold text-[#0b1f3a]">Tanggal Surat Jalan</label>
-                        <input id="tgl" name="tgl" type="date" value="{{ old('tgl', now()->toDateString()) }}" required class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
+                        <input id="tgl" name="tgl" type="date" value="{{ old('tgl', \App\Support\WaktuBisnis::hariIni()->toDateString()) }}" required class="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300">
                     </div>
                     <div>
                         <label for="jenis" class="text-sm font-bold text-[#0b1f3a]">Jenis</label>

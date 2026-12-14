@@ -10,15 +10,17 @@
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Daftar ini hanya berisi pekerjaan yang ditugaskan kepada {{ $petugas->namapetugas }}.</p>
         </div>
 
-        <form method="GET" action="{{ route('teknisi.work-order') }}" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end">
+        <form method="GET" action="{{ route('teknisi.work-order') }}#daftar" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end">
             <div><label for="technician-work-order-search" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Cari Work Order</label><input id="technician-work-order-search" name="q" value="{{ request('q') }}" class="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300" placeholder="Nomor WO, PO, atau customer"></div>
             <div><label for="technician-work-order-status" class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Status</label><select id="technician-work-order-status" name="status" class="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#0b1f3a] focus:ring-2 focus:ring-yellow-300"><option value="">Semua status</option>@foreach ($statuses as $status => $label)<option value="{{ $status }}" @selected(request('status') === $status)>{{ $label }}</option>@endforeach</select></div>
             <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0b1f3a] px-5 text-sm font-bold text-white hover:bg-[#14345d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Terapkan</button>
         </form>
 
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="technician-work-order-list-title">
+        <section id="daftar" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="technician-work-order-list-title">
             <div class="border-b border-slate-200 p-5 sm:p-7"><h2 id="technician-work-order-list-title" class="text-xl font-black text-[#0b1f3a]">Pekerjaan saya</h2></div>
-            @if ($workOrders->isEmpty())
+            @if ($workOrders->isEmpty() && (filled(request('q')) || filled(request('status'))))
+                <div class="px-5 py-14 text-center"><p class="font-bold text-[#0b1f3a]">Tidak ada Work Order yang cocok.</p><p class="mt-2 text-sm leading-6 text-slate-600">Ubah kata kunci atau status.</p><a href="{{ route('teknisi.work-order') }}" class="mt-2 inline-flex min-h-11 items-center font-bold text-red-700 underline focus-visible:outline-2 focus-visible:outline-red-600">Hapus pencarian</a></div>
+            @elseif ($workOrders->isEmpty())
                 <div class="px-5 py-14 text-center"><p class="font-bold text-[#0b1f3a]">Belum ada Work Order yang ditugaskan.</p><p class="mt-2 text-sm leading-6 text-slate-600">Admin akan menampilkan pekerjaan baru setelah menugaskan Work Order kepada Anda.</p></div>
             @else
                 <div class="divide-y divide-slate-100">

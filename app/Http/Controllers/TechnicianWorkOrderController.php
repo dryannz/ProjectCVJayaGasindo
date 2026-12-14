@@ -36,7 +36,8 @@ class TechnicianWorkOrderController extends Controller
             ->latest('tanggal_terbit')
             ->latest('created_at')
             ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('daftar');
 
         return view('staff.work-order.index', [
             'workOrders' => $workOrders,
