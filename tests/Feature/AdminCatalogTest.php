@@ -315,4 +315,32 @@ class AdminCatalogTest extends TestCase
 
         $this->assertDatabaseHas('barang_jasa', ['idbarangjasa' => $produk->idbarangjasa]);
     }
+
+    public function test_product_with_stock_history_is_kept_with_an_explanation(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(Petugas::factory()->create(['role' => 'admin_sales']));
+
+        // Produk baru dengan stok awal sudah punya satu mutasi stok.
+        $this->post(route('admin.produk.store'), [
+            'tipe' => 'fisik',
+            'nama_barang' => 'Tabung Oksigen',
+            'ukuran' => '6 m3',
+            'unit' => 'unit',
+            'mode_harga' => 'rfq',
+            'stok' => 3,
+            'gambar' => UploadedFile::fake()->image('tabung.png'),
+        ])->assertSessionHasNoErrors();
+        $produk = BarangJasa::query()->firstOrFail();
+
+        $this->from(route('admin.produk.index'))
+            ->followingRedirects()
+            ->delete(route('admin.produk.destroy', $produk))
+            ->assertOk()
+            ->assertSee('Produk sudah punya riwayat stok dan tidak dapat dihapus.');
+
+        $this->assertModelExists($produk);
+        $this->assertDatabaseCount('stok_mutasi', 1);
+        Storage::disk('public')->assertExists($produk->gambar);
+    }
 }

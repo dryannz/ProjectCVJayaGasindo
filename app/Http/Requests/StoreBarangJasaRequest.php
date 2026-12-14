@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\FotoProduk;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -24,7 +25,7 @@ class StoreBarangJasaRequest extends FormRequest
             'mode_harga' => ['required', 'in:fix,rfq,khusus'],
             'price' => ['nullable', 'numeric', 'min:0.01'],
             'stok' => ['nullable', 'integer', 'min:0'],
-            'gambar' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width='.FotoProduk::SISI_MAKS_UNGGAH.',max_height='.FotoProduk::SISI_MAKS_UNGGAH],
             'is_active' => ['sometimes', 'boolean'],
             'hapus_gambar' => ['sometimes', 'boolean'],
         ];
@@ -83,6 +84,8 @@ class StoreBarangJasaRequest extends FormRequest
             'stok.integer' => 'Stok harus berupa angka bulat.',
             'stok.min' => 'Stok tidak boleh kurang dari 0.',
             'gambar.file' => 'Gambar produk tidak valid.',
+            'gambar.image' => 'Berkas yang diunggah bukan gambar.',
+            'gambar.dimensions' => 'Dimensi gambar maksimal '.FotoProduk::SISI_MAKS_UNGGAH.' x '.FotoProduk::SISI_MAKS_UNGGAH.' piksel.',
             'gambar.mimes' => 'Gambar harus berformat JPG, JPEG, PNG, atau WEBP.',
             'gambar.max' => 'Ukuran gambar maksimal 2 MB.',
             'is_active.boolean' => 'Status aktif tidak valid.',

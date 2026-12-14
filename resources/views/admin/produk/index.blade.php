@@ -97,7 +97,7 @@
                                             @method('PATCH')
                                             <button type="submit" class="inline-flex min-h-11 items-center rounded-lg border border-yellow-300 px-3 text-sm font-bold text-[#0b1f3a] hover:bg-yellow-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">{{ $produk->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                         </form>
-                                        <form method="POST" action="{{ route('admin.produk.destroy', $produk) }}" onsubmit="return confirm('Hapus produk ini? Produk yang sudah dipakai PO akan ditolak oleh sistem.');">
+                                        <form method="POST" action="{{ route('admin.produk.destroy', $produk) }}" onsubmit="return confirm('Hapus produk ini? Produk yang sudah dipakai PO atau punya riwayat stok akan ditolak oleh sistem.');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="inline-flex min-h-11 items-center rounded-lg border border-red-200 px-3 text-sm font-bold text-red-700 hover:border-red-500 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Hapus</button>

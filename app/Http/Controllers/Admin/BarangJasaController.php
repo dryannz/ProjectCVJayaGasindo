@@ -7,6 +7,7 @@ use App\Http\Requests\StoreBarangJasaRequest;
 use App\Http\Requests\UpdateBarangJasaRequest;
 use App\Models\BarangJasa;
 use App\Models\Kategori;
+use App\Support\FotoProduk;
 use App\Support\StockService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -61,15 +62,23 @@ class BarangJasaController extends Controller
         $data = $request->validated();
         $data['is_active'] = $data['is_active'] ?? true;
         $initialStock = $data['tipe'] === 'fisik' ? (int) ($data['stok'] ?? 0) : null;
-        $storedImage = $this->storeImage($data);
+        // Dikonversi sebelum transaksi; nama berkasnya butuh ID yang baru ada di dalamnya.
+        $foto = ($data['gambar'] ?? null) instanceof UploadedFile ? FotoProduk::keWebp($data['gambar']) : null;
+        $storedImage = null;
+        unset($data['gambar'], $data['hapus_gambar']);
 
         if ($data['tipe'] === 'fisik') {
             $data['stok'] = 0;
         }
 
         try {
-            DB::transaction(function () use ($data, $initialStock, $stockService): void {
+            DB::transaction(function () use ($data, $initialStock, $stockService, $foto, &$storedImage): void {
                 $product = $this->createWithGeneratedId($data);
+
+                if ($foto !== null) {
+                    $storedImage = FotoProduk::simpan($foto, $product->nama_barang, $product->idbarangjasa);
+                    $product->update(['gambar' => $storedImage]);
+                }
 
                 if ($initialStock !== null && $initialStock > 0) {
                     $stockService->koreksi(
@@ -107,7 +116,8 @@ class BarangJasaController extends Controller
         $shouldDeleteOldImage = false;
 
         if (($data['gambar'] ?? null) instanceof UploadedFile) {
-            $storedImage = $this->storeImage($data);
+            $storedImage = FotoProduk::simpan(FotoProduk::keWebp($data['gambar']), $data['nama_barang'], $barangJasa->idbarangjasa, $oldImage);
+            $data['gambar'] = $storedImage;
             $shouldDeleteOldImage = $oldImage !== null;
         } elseif (($data['hapus_gambar'] ?? false) && $oldImage !== null) {
             $data['gambar'] = null;
@@ -155,6 +165,13 @@ class BarangJasaController extends Controller
             ]);
         }
 
+        // Riwayat stok adalah jejak audit; database juga menolak penghapusannya.
+        if ($barangJasa->stokMutasi()->exists()) {
+            return back()->withErrors([
+                'produk' => 'Produk sudah punya riwayat stok dan tidak dapat dihapus. Nonaktifkan produk jika sudah tidak dijual.',
+            ]);
+        }
+
         $image = $barangJasa->gambar;
         $barangJasa->delete();
 
@@ -163,21 +180,6 @@ class BarangJasaController extends Controller
         }
 
         return to_route('admin.produk.index')->with('success', 'Produk berhasil dihapus.');
-    }
-
-    private function storeImage(array &$data): ?string
-    {
-        if (! (($data['gambar'] ?? null) instanceof UploadedFile)) {
-            unset($data['gambar'], $data['hapus_gambar']);
-
-            return null;
-        }
-
-        $path = $data['gambar']->store('produk', 'public');
-        $data['gambar'] = $path;
-        unset($data['hapus_gambar']);
-
-        return $path;
     }
 
     private function createWithGeneratedId(array $data): BarangJasa
