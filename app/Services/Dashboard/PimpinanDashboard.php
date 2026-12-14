@@ -24,6 +24,8 @@ class PimpinanDashboard
 
     public const BATAS_BARIS_STOK = 10;
 
+    public const KATEGORI_LAINNYA = 'Lainnya';
+
     public function __construct(private readonly DashboardMetrics $metrics) {}
 
     /**
@@ -34,6 +36,7 @@ class PimpinanDashboard
      *     tren: list<array{kunci: string, label: string, lead: int, nilai_tagihan: int}>,
      *     top_customer: Collection<int, array{nama: string, jumlah_invoice: int, nilai: int}>,
      *     top_produk: Collection<int, array{nama: string, qty: int, nilai: int}>,
+     *     penjualan_per_kategori: Collection<int, array{nama: string, qty: int, nilai: int, persen: int|null}>,
      *     work_order: array{per_status: array<string, int>, dibatalkan: int},
      *     stok: array{ringkasan: array{total_fisik_aktif: int, menipis: int, habis: int, batas_menipis: int}, daftar: Collection<int, array{idbarangjasa: string, nama_barang: string, kategori: string|null, unit: string|null, stok: int, status: string}>},
      *     lead_per_jenis: array<string, int>
@@ -50,6 +53,7 @@ class PimpinanDashboard
             'tren' => $this->tren($hariIni),
             'top_customer' => $this->topCustomer($periode),
             'top_produk' => $this->topProduk($periode),
+            'penjualan_per_kategori' => $this->penjualanPerKategori($periode),
             'work_order' => $this->workOrder($periode),
             'stok' => [
                 'ringkasan' => $this->metrics->ringkasanStok(),
@@ -247,14 +251,7 @@ class PimpinanDashboard
      */
     public function topProduk(DashboardPeriod $periode): Collection
     {
-        $query = DetailInvoice::query()
-            ->join('invoice', 'invoice.invno', '=', 'detail_invoice.invno')
-            ->leftJoin('detail_po', 'detail_po.id', '=', 'detail_invoice.detail_po_id')
-            ->leftJoin('barang_jasa', 'barang_jasa.idbarangjasa', '=', 'detail_po.idbarangjasa')
-            ->whereNull('invoice.dibatalkan_at');
-        $periode->filterTanggal($query, 'invoice.date');
-
-        return $query->toBase()
+        return $this->barisPenjualan($periode)->toBase()
             ->selectRaw(
                 'coalesce(detail_po.idbarangjasa, detail_invoice.nama_barang) as kunci, '
                 .'max(coalesce(barang_jasa.nama_barang, detail_invoice.nama_barang)) as nama, '
@@ -270,6 +267,53 @@ class PimpinanDashboard
                 'qty' => (int) $baris->qty,
                 'nilai' => DashboardMetrics::rupiah($baris->nilai),
             ]);
+    }
+
+    /**
+     * Nilai baris invoice seperti pada topProduk, dikelompokkan menurut kategori produk atau jasa saat ini.
+     * Persen dihitung terhadap jumlah seluruh baris pada periode.
+     *
+     * @return Collection<int, array{nama: string, qty: int, nilai: int, persen: int|null}>
+     */
+    public function penjualanPerKategori(DashboardPeriod $periode): Collection
+    {
+        $kategori = $this->barisPenjualan($periode)
+            ->leftJoin('kategori', 'kategori.id', '=', 'barang_jasa.kategori_id')
+            ->toBase()
+            ->selectRaw(
+                'coalesce(kategori.nama, ?) as nama_kategori, sum(detail_invoice.qty) as qty, sum(detail_invoice.jumlah) as nilai',
+                [self::KATEGORI_LAINNYA],
+            )
+            ->groupBy('nama_kategori')
+            ->orderByDesc('nilai')
+            ->orderBy('nama_kategori')
+            ->get()
+            ->map(fn (object $baris): array => [
+                'nama' => (string) $baris->nama_kategori,
+                'qty' => (int) $baris->qty,
+                'nilai' => DashboardMetrics::rupiah($baris->nilai),
+            ]);
+
+        $total = (int) $kategori->sum('nilai');
+
+        return $kategori->map(fn (array $baris): array => [...$baris, 'persen' => self::persen($baris['nilai'], $total)]);
+    }
+
+    /**
+     * Baris invoice tidak batal pada periode, beserta produk atau jasa asalnya bila masih terhubung.
+     *
+     * @return Builder<DetailInvoice>
+     */
+    private function barisPenjualan(DashboardPeriod $periode): Builder
+    {
+        $query = DetailInvoice::query()
+            ->join('invoice', 'invoice.invno', '=', 'detail_invoice.invno')
+            ->leftJoin('detail_po', 'detail_po.id', '=', 'detail_invoice.detail_po_id')
+            ->leftJoin('barang_jasa', 'barang_jasa.idbarangjasa', '=', 'detail_po.idbarangjasa')
+            ->whereNull('invoice.dibatalkan_at');
+        $periode->filterTanggal($query, 'invoice.date');
+
+        return $query;
     }
 
     /**

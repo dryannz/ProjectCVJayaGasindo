@@ -52,6 +52,19 @@
         'teks_lengkap' => DashboardFormat::rupiah($bulan['nilai_tagihan']),
     ], $dashboard['tren']);
 
+    $grafikKategori = $dashboard['penjualan_per_kategori']->map(function (array $kategori): array {
+        $qty = number_format($kategori['qty'], 0, ',', '.');
+        $persen = $kategori['persen'] === null ? '–' : $kategori['persen'].'%';
+
+        return [
+            'label' => $kategori['nama'],
+            'nilai' => $kategori['nilai'],
+            'teks' => DashboardFormat::rupiahSingkat($kategori['nilai']),
+            'teks_lengkap' => DashboardFormat::rupiah($kategori['nilai']).' ('.$persen.', qty '.$qty.')',
+            'keterangan' => $persen.' · qty '.$qty,
+        ];
+    })->all();
+
     $corongTertinggi = max(1, $dashboard['corong'][0]['jumlah']);
 @endphp
 
@@ -206,6 +219,12 @@
                     @include('dashboard._grafik-batang', ['idGrafik' => 'tren-tagihan', 'judulKolom' => 'Nilai tagihan', 'baris' => $trenTagihan])
                 </figure>
             </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="kategori-title">
+            @include('dashboard._judul-bagian', ['keterangan' => $labelPeriode, 'judul' => 'Penjualan per kategori', 'id' => 'kategori-title'])
+            <p class="mt-1 text-sm text-slate-600">Jumlah baris invoice (qty × harga) sebelum diskon dan pajak invoice. Item tanpa kategori masuk "Lainnya".</p>
+            @include('dashboard._grafik-batang', ['idGrafik' => 'penjualan-kategori', 'judulLabel' => 'Kategori', 'judulKolom' => 'Nilai tagihan', 'lebarKolom' => 5, 'baris' => $grafikKategori])
         </section>
 
         <section class="grid gap-5 lg:grid-cols-2" aria-label="Customer dan produk teratas">

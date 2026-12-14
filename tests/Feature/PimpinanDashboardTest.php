@@ -44,6 +44,7 @@ class PimpinanDashboardTest extends TestCase
         $this->assertSame([0, 0, 0, 0, 0, 0], array_column($hasil['tren'], 'nilai_tagihan'));
         $this->assertTrue($hasil['top_customer']->isEmpty());
         $this->assertTrue($hasil['top_produk']->isEmpty());
+        $this->assertTrue($hasil['penjualan_per_kategori']->isEmpty());
         $this->assertSame(['total_fisik_aktif' => 0, 'menipis' => 0, 'habis' => 0, 'batas_menipis' => 5], $hasil['stok']['ringkasan']);
     }
 
@@ -243,6 +244,77 @@ class PimpinanDashboardTest extends TestCase
             ['nama' => 'Regulator Oksigen', 'qty' => 3, 'nilai' => 2_250_000],
             ['nama' => 'Instalasi Pipa Gas', 'qty' => 1, 'nilai' => 2_000_000],
         ], $top->all());
+    }
+
+    public function test_sales_are_totalled_per_category_from_invoice_lines(): void
+    {
+        $periode = $this->desember2026();
+        $gas = Kategori::factory()->create(['nama' => 'Gas Industri']);
+        $jasa = Kategori::factory()->create(['nama' => 'Jasa Instalasi']);
+
+        $oksigen = BarangJasa::factory()->create(['kategori_id' => $gas->id]);
+        $nitrogen = BarangJasa::factory()->create(['kategori_id' => $gas->id]);
+        $instalasi = BarangJasa::factory()->jasa()->create(['kategori_id' => $jasa->id]);
+
+        $pertama = $this->invoice(['date' => '2026-12-05']);
+        $this->baris($pertama, $oksigen, 2, 1_500_000);
+        $this->baris($pertama, $instalasi, 1, 2_000_000);
+
+        $kedua = $this->invoice(['date' => '2026-12-09']);
+        $this->baris($kedua, $nitrogen, 3, 4_500_000);
+        $this->baris($kedua, $instalasi, 1, 2_000_000);
+
+        $penjualan = app(PimpinanDashboard::class)->build($periode)['penjualan_per_kategori'];
+
+        $this->assertSame([
+            ['nama' => 'Gas Industri', 'qty' => 5, 'nilai' => 6_000_000, 'persen' => 60],
+            ['nama' => 'Jasa Instalasi', 'qty' => 2, 'nilai' => 4_000_000, 'persen' => 40],
+        ], $penjualan->all());
+    }
+
+    public function test_category_sales_put_items_without_a_category_under_lainnya(): void
+    {
+        $periode = $this->desember2026();
+        $invoice = $this->invoice(['date' => '2026-12-05']);
+
+        $this->baris($invoice, BarangJasa::factory()->create(['kategori_id' => null]), 2, 600_000);
+        DetailInvoice::factory()->create(['invno' => $invoice->invno, 'detail_po_id' => null, 'qty' => 1, 'jumlah' => 400_000]);
+
+        $penjualan = app(PimpinanDashboard::class)->penjualanPerKategori($periode);
+
+        $this->assertSame([
+            ['nama' => 'Lainnya', 'qty' => 3, 'nilai' => 1_000_000, 'persen' => 100],
+        ], $penjualan->all());
+    }
+
+    public function test_category_sales_skip_cancelled_invoices_and_follow_the_period(): void
+    {
+        $this->desember2026();
+        $kategori = Kategori::factory()->create(['nama' => 'Gas Media']);
+        $produk = BarangJasa::factory()->create(['kategori_id' => $kategori->id]);
+
+        $this->baris($this->invoice(['date' => '2026-12-01']), $produk, 1, 1_000_000);
+        $this->baris($this->invoice(['date' => '2026-12-09', 'dibatalkan_at' => now()]), $produk, 5, 9_000_000);
+        $this->baris($this->invoice(['date' => '2026-11-30']), $produk, 2, 3_000_000);
+
+        $dashboard = app(PimpinanDashboard::class);
+        $bulanIni = $dashboard->penjualanPerKategori(DashboardPeriod::preset(DashboardPeriod::BULAN_INI));
+        $bulanLalu = $dashboard->penjualanPerKategori(DashboardPeriod::preset(DashboardPeriod::BULAN_LALU));
+
+        $this->assertSame([['nama' => 'Gas Media', 'qty' => 1, 'nilai' => 1_000_000, 'persen' => 100]], $bulanIni->all());
+        $this->assertSame([['nama' => 'Gas Media', 'qty' => 2, 'nilai' => 3_000_000, 'persen' => 100]], $bulanLalu->all());
+    }
+
+    public function test_dashboard_page_shows_sales_per_category(): void
+    {
+        $this->desember2026();
+        $kategori = Kategori::factory()->create(['nama' => 'Gas Industri']);
+        $this->baris($this->invoice(['date' => '2026-12-05']), BarangJasa::factory()->create(['kategori_id' => $kategori->id]), 2, 1_500_000);
+
+        $this->actingAs(Petugas::factory()->create(['role' => 'pimpinan']))
+            ->get(route('pimpinan.dashboard'))
+            ->assertOk()
+            ->assertSeeInOrder(['Penjualan per kategori', 'Gas Industri', '100% · qty 2', 'Kategori', 'Rp 1.500.000 (100%, qty 2)']);
     }
 
     public function test_work_orders_are_counted_per_status_with_cancellations_separate(): void
