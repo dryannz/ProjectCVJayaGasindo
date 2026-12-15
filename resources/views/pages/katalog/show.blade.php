@@ -116,7 +116,7 @@
                     </div>
                     <a href="{{ $barangJasa->kategori ? route('katalog.kategori', ['kategori' => $barangJasa->kategori->slug]) : route('katalog.index', ['kategori' => 'lainnya']) }}" class="inline-flex min-h-11 items-center rounded-xl border border-[#0b1f3a] px-4 text-sm font-bold text-[#0b1f3a] hover:bg-[#0b1f3a] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1f3a]">Lihat semua</a>
                 </div>
-                <div class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="mt-8 grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-5">
                     @foreach ($relatedProducts as $produk)
                         @include('pages.katalog._product-card', ['produk' => $produk])
                     @endforeach

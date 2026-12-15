@@ -30,7 +30,7 @@
             @else
                 <span class="w-fit text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Lainnya</span>
             @endif
-            <h2 class="text-xl font-black leading-tight text-[#0b1f3a]">
+            <h2 class="text-xl font-black leading-tight [overflow-wrap:anywhere] text-[#0b1f3a]">
                 <a href="{{ route('katalog.produk', ['barangJasa' => $produk]) }}" class="hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">{{ $produk->nama_barang }}</a>
             </h2>
             @if ($produk->deskripsi)
@@ -57,7 +57,7 @@
 
         <form method="POST" action="{{ route('rfq.add', ['barangJasa' => $produk]) }}">
             @csrf
-            <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-yellow-400 px-4 text-sm font-black text-[#0b1f3a] transition hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400">Tambah ke keranjang RFQ</button>
+            <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-yellow-400 px-3 py-2 text-center text-sm font-black leading-tight text-[#0b1f3a] transition hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400">Tambah ke keranjang RFQ</button>
         </form>
     </div>
 </article>

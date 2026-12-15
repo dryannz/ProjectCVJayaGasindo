@@ -49,7 +49,7 @@
 
         <div id="daftar" class="scroll-mt-52 sm:scroll-mt-40 lg:scroll-mt-24">
         @if ($produkList->count())
-            <div class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="mt-8 grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-5">
                 @foreach ($produkList as $produk)
                     @include('pages.katalog._product-card', ['produk' => $produk])
                 @endforeach
