@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BarangJasa;
 use App\Models\Kategori;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -13,17 +14,6 @@ class KatalogController extends Controller
 {
     public function index(Request $request): View
     {
-        $kategoris = Kategori::query()
-            ->withCount('barangJasaAktif')
-            ->orderBy('urutan')
-            ->orderBy('nama')
-            ->get();
-
-        $uncategorizedCount = BarangJasa::query()
-            ->aktif()
-            ->whereNull('kategori_id')
-            ->count();
-
         $products = $this->filteredProducts($request)
             ->orderBy('nama_barang')
             ->paginate(self::PER_PAGE)
@@ -31,10 +21,8 @@ class KatalogController extends Controller
             ->fragment('daftar');
 
         return view('pages.katalog.index', [
-            'kategoris' => $kategoris,
-            'uncategorizedCount' => $uncategorizedCount,
+            ...$this->sidebarData($request->string('kategori')->toString()),
             'produkList' => $products,
-            'selectedKategori' => $request->string('kategori')->toString(),
             'selectedTipe' => $request->string('tipe')->toString(),
             'searchQuery' => trim($request->string('q')->toString()),
         ]);
@@ -50,6 +38,7 @@ class KatalogController extends Controller
             ->fragment('daftar');
 
         return view('pages.katalog.kategori', [
+            ...$this->sidebarData($kategori->slug),
             'kategori' => $kategori,
             'produkList' => $products,
             'selectedTipe' => $request->string('tipe')->toString(),
@@ -88,6 +77,25 @@ class KatalogController extends Controller
             'kategoris' => Kategori::query()->orderBy('urutan')->orderBy('nama')->get(),
             'produks' => BarangJasa::query()->aktif()->select(['idbarangjasa', 'updated_at'])->get(),
         ])->header('Content-Type', 'application/xml; charset=utf-8');
+    }
+
+    /**
+     * @return array{kategoris: Collection<int, Kategori>, uncategorizedCount: int, selectedKategori: string}
+     */
+    private function sidebarData(string $selectedKategori): array
+    {
+        return [
+            'kategoris' => Kategori::query()
+                ->withCount('barangJasaAktif')
+                ->orderBy('urutan')
+                ->orderBy('nama')
+                ->get(),
+            'uncategorizedCount' => BarangJasa::query()
+                ->aktif()
+                ->whereNull('kategori_id')
+                ->count(),
+            'selectedKategori' => $selectedKategori,
+        ];
     }
 
     private function filteredProducts(Request $request): Builder

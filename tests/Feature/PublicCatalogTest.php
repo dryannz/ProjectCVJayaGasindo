@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\BarangJasa;
 use App\Models\Kategori;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -42,6 +44,37 @@ class PublicCatalogTest extends TestCase
             ->assertDontSee($otherProduct->nama_barang);
     }
 
+    public function test_category_page_shows_sidebar_with_active_category_and_name_in_list_heading(): void
+    {
+        $category = Kategori::factory()->create(['nama' => 'Gas Industri', 'slug' => 'gas-industri']);
+        $otherCategory = Kategori::factory()->create(['nama' => 'Perlengkapan', 'slug' => 'perlengkapan']);
+        BarangJasa::factory()->count(2)->create(['kategori_id' => $category->id]);
+        BarangJasa::factory()->create(['kategori_id' => null]);
+
+        $response = $this->get(route('katalog.kategori', $category->slug))->assertOk();
+
+        $xpath = $this->xpath($response->getContent());
+        $links = $xpath->query('//nav[@aria-label="Kategori katalog"]//a');
+
+        $this->assertSame(4, $links->length);
+        $this->assertStringContainsString('Lainnya', $links->item(3)->textContent);
+
+        $active = $xpath->query('//nav[@aria-label="Kategori katalog"]//a[@aria-current="page"]');
+
+        $this->assertSame(1, $active->length);
+        $this->assertStringContainsString('Gas Industri', $active->item(0)->textContent);
+        $this->assertStringContainsString('bg-[#0b1f3a]', $active->item(0)->getAttribute('class'));
+        $this->assertSame(
+            route('katalog.kategori', $otherCategory->slug).'#daftar',
+            $xpath->query('//nav[@aria-label="Kategori katalog"]//a[contains(., "Perlengkapan")]')->item(0)->getAttribute('href'),
+        );
+
+        $heading = $xpath->query('//*[@id="daftar"]/preceding::h2[contains(@class, "text-3xl")][1]');
+
+        $this->assertSame('Gas Industri', trim($heading->item(0)->textContent));
+        $response->assertSee('2 produk dan jasa');
+    }
+
     public function test_public_product_detail_hides_private_price_values(): void
     {
         $product = BarangJasa::factory()->rfq()->create([
@@ -78,5 +111,13 @@ class PublicCatalogTest extends TestCase
             ->assertSee(route('katalog.kategori', ['kategori' => $category->slug]), false)
             ->assertSee(route('katalog.produk', $activeProduct), false)
             ->assertDontSee(route('katalog.produk', $inactiveProduct), false);
+    }
+
+    private function xpath(string $html): DOMXPath
+    {
+        $document = new DOMDocument;
+        @$document->loadHTML('<?xml encoding="utf-8">'.$html);
+
+        return new DOMXPath($document);
     }
 }

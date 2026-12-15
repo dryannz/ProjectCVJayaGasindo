@@ -1,8 +1,8 @@
 @extends('layouts.layout', ['title' => 'Kontak', 'description' => 'Hubungi ' . config('perusahaan.nama') . ' untuk kebutuhan gas industri atau instalasi: kirim pesan, WhatsApp, atau lihat lokasi kami.'])
 
 @section('content')
-<section class="bg-[#0b1f3a] px-5 py-16 text-white lg:px-8">
-    <div class="mx-auto max-w-7xl">
+<section class="bg-[#0b1f3a] py-16 text-white">
+    <div class="mx-auto max-w-7xl px-5 lg:px-8">
         <p class="text-sm font-bold uppercase tracking-widest text-yellow-300">Mari berdiskusi</p>
         <h1 class="mt-3 text-4xl font-black sm:text-5xl">Hubungi Kami</h1>
         <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-300">Ceritakan kebutuhan gas industri atau instalasi Anda kepada tim kami.</p>

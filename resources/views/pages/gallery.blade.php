@@ -1,6 +1,6 @@
 @extends('layouts.layout', ['title' => 'Galeri', 'description' => 'Galeri aktivitas ' . config('perusahaan.nama') . ': instalasi jalur pipa gas, persiapan tabung industri, dan reparasi tangki.'])
 @section('content')
-<section class="bg-[#0b1f3a] px-5 py-16 text-white lg:px-8"><div class="mx-auto max-w-7xl"><p class="text-sm font-bold uppercase tracking-widest text-yellow-300">Dokumentasi pekerjaan</p><h1 class="mt-3 text-4xl font-black sm:text-5xl">Galeri Aktivitas Kami</h1></div></section>
+<section class="bg-[#0b1f3a] py-16 text-white"><div class="mx-auto max-w-7xl px-5 lg:px-8"><p class="text-sm font-bold uppercase tracking-widest text-yellow-300">Dokumentasi pekerjaan</p><h1 class="mt-3 text-4xl font-black sm:text-5xl">Galeri Aktivitas Kami</h1></div></section>
 <section class="mx-auto max-w-7xl px-5 py-16 lg:px-8">
     @if ($galeris->isEmpty())
         <p class="text-slate-600">Dokumentasi proyek segera ditambahkan.</p>
